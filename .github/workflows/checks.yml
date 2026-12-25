@@ -1,0 +1,1149 @@
+name: Assemble healthcare lakehouse
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/checks.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.event.before == 'eb96d3dff1ee8dc0e8c4258ebe90506fd4dbf93f'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare project source
+        shell: bash
+        run: |
+          mkdir -p aws sql models tests
+          cat > .dockerignore <<'END_LAKE'
+          work
+          .git
+          docs
+          __pycache__
+          .venv
+          .env
+          END_LAKE
+          cat > .gitattributes <<'END_LAKE'
+          * text=auto eol=lf
+          *.xlsx binary
+          *.png binary
+          *.gz binary
+          *.twbx binary
+          *.zip binary
+          END_LAKE
+          cat > .gitignore <<'END_LAKE'
+          work/
+          __pycache__/
+          *.db
+          .venv/
+          target/
+          logs/
+          *.duckdb
+          *.tfstate*
+          .terraform/
+          *.tfvars
+          aws/gate.zip
+          .env
+          .user.yml
+          END_LAKE
+          cat > BI.md <<'END_LAKE'
+          # Reporting kit
+
+          [Excel](docs/lakehouse.xlsx) · [Tableau preview](docs/Lakehouse.twbx) · [Power BI project](docs/Lakehouse-PowerBI.zip)
+
+          Open the Tableau package in Desktop. If paths need repair, unzip a copy and reconnect each numbered CSV under Data. Extract the entire Power BI ZIP and open Lakehouse.pbip with its two sibling directories intact. Both previews have five fixed aggregate views. Verify native desktop rendering locally before presenting them. ZIP integrity and XML or JSON parsing do not prove desktop compatibility.
+
+          1. Monthly paid dollars should sum to 30,580,329.80.
+          2. December hold rate should be 4.585 percentage points.
+          3. The duplicate queue should contain 186 rows.
+          4. Annual service totals should sum to the first view.
+          5. The 1-month scan should avoid 91.68% of rows.
+
+          For interactive authoring import gold.csv as Gold and batches.csv as Batches. Keep period text and amounts in integer cents. Use a distinct period dimension with one-to-many links to both tables. Use one-way filters, and keep region and service filters on Gold. Never repeat monthly input counts across service rows. Measures.dax and Tableau.txt define ratio-of-sums calculations. Format ratio fields as percentages. The desktop snapshots use already scaled points.
+          END_LAKE
+          cat > BRIEF.md <<'END_LAKE'
+          # Release review | Synthetic payer operations
+
+          ## 1 · A balanced ledger still needs privacy review
+
+          The source includes exact replays, negative amounts and invalid mappings. Each row receives one disposition. Identical replays enter their own queue first. The seven queues sum to 1,237 rows, or 4.27% of input. Provider mapping accounts for 339 rows, the largest queue. Resolve the mapping before retrying the affected deliveries. Separately, 188 rows carry unexpected text. Route these to a restricted review even if their amounts would otherwise pass.
+
+          The accounting identity is input cents = approved cents + signed held cents. A duplicate is counted on both the source and held sides. A negative held amount stays negative. Neither the held sum nor the hypothetical recovery value is a savings estimate. Compare [exceptions](docs/exceptions.csv) and [monthly totals](docs/batches.csv).
+
+          ## 2 · Protect the last readable version
+
+          In March the candidate has an extra field. In July a canary reappears after projection. Both are rejected before an active pointer is created. In October the drill installs an earlier version missing one record, stages the complete replacement, then interrupts promotion. The test reads the previous reference before retrying. The complete replacement becomes active, and a repeat with the same fingerprint verifies content without publishing a second copy.
+
+          An unrestricted wildcard over silver would read both October versions. Consumers must resolve the active references. Atomic file replacement in this single-writer lab is a local guarantee. A concurrent object-store implementation needs conditional updates and an independently reviewed transaction protocol.
+
+          ## 3 · Read the right period
+
+          The December payment total is $2,543,088.85. Reading one paid column from the active December file skips 91.68% of annual rows. Validate totals against a full scan before using the shortcut. For repeated regional queries inspect actual query plans and bytes before adding more partitions. Compression, file size and engine billing all affect cost.
+
+          The synthetic generator intentionally varies claim mix and defects. Regional differences cannot support inference about real providers or members. A privacy reviewer should examine combinations of released tables before any use outside this lab.
+          END_LAKE
+          cat > Dockerfile <<'END_LAKE'
+          FROM python:3.12-slim
+          WORKDIR /app
+          COPY requirements.txt .
+          RUN pip install --no-cache-dir -r requirements.txt duckdb==1.4.3 fastapi httpx "psycopg[binary]"
+          COPY *.py *.txt template.html ./
+          COPY aws ./aws
+          COPY sql ./sql
+          CMD ["sh","-ec","python pipeline.py && python verify.py && python advanced.py"]
+          END_LAKE
+          cat > LakehouseTheme.json <<'END_LAKE'
+          {"name":"Claims Lakehouse","dataColors":["#00736D","#BA522E","#223C56","#5475A6","#F1BC68","#704E82"],"background":"#FFFFFF","foreground":"#162D47","tableAccent":"#00736D"}
+          END_LAKE
+          cat > Measures.dax <<'END_LAKE'
+          Paid USD = DIVIDE(SUM(Gold[paid_cents]),100)
+          Paid per claim = DIVIDE([Paid USD],SUM(Gold[claims]))
+          Hold rate = DIVIDE(SUM(Batches[held]),SUM(Batches[received]))
+          Ledger residual = SUM(Batches[source_cents])-SUM(Batches[paid_cents])-SUM(Batches[held_cents])
+          END_LAKE
+          cat > PowerQuery.pq <<'END_LAKE'
+          let
+           Source = Csv.Document(Web.Contents("https://yuqi-han.github.io/healthcare-cloud-data-platform/gold.csv"),[Delimiter=",",Encoding=65001]),
+           Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+           Typed = Table.TransformColumnTypes(Headers,List.Transform(Table.ColumnNames(Headers),each {_,if List.Contains({"period","region","service"},_) then type text else if _="year" then Int64.Type else type number}),"en-US")
+          in
+           Typed
+          END_LAKE
+          cat > README.md <<'END_LAKE'
+          # Healthcare Cloud Data Platform & Lakehouse Architecture
+
+          [Open the read-only dashboard](https://yuqi-han.github.io/healthcare-cloud-data-platform/) · [Three case studies](BRIEF.md) · [Run the lab](RUNBOOK.md) · [AWS design](aws/README.md) · [BI downloads](BI.md) · [Build evidence](https://github.com/Yuqi-Han/healthcare-cloud-data-platform/actions)
+
+          **Can a claims team keep a trustworthy balance when a delivery contains duplicate rows, unexpected text and a failed partition update?** This independent lab uses deterministic synthetic records. It runs locally and in CI. The AWS architecture is supplied as Terraform for review. Only the static dashboard runs on GitHub Pages.
+
+          ![Release dashboard with monthly approved spending and reconciliation](overview.png)
+
+          ## A three-minute review
+
+          1. **Overview** shows 28,986 arrivals, 27,749 approved claims and 1,237 holds. The approved total is $30,580,329.80. The signed input balance reconciles to the cent.
+          2. **Exceptions** separates 188 unexpected text rows from 186 duplicate copies. Reviewers see counts, ownership and next steps without receiving the note contents.
+          3. **Recovery** shows a March contract failure, a July residual-text test and an October interruption. Only one October version is active. Replays leave the approved balance unchanged.
+          4. **Scan lab** compares reading a single active month against a full-year scan. December needs 2,310 of 27,749 rows. This measures local row selection. No AWS bill or latency benchmark was measured.
+
+          ## Data path
+
+          ~~~mermaid
+          flowchart LR
+            A[Synthetic JSONL] --> B{Contract and row checks}
+            B -->|Review| C[Local quarantine]
+            B -->|Approved| D[Versioned Parquet]
+            D --> E[Active references]
+            E --> F[SQLite and Spark]
+            F --> G[Gold aggregates]
+            G --> H[dbt and reporting]
+          ~~~
+
+          | Review question | Evidence |
+          |---|---|
+          | Which fields cross a boundary? | [Field registry](docs/registry.csv) and [routing logic](lake.py) |
+          | Which versions are active? | [Partition ledger](docs/partitions.csv) and [recovery events](docs/events.csv) |
+          | Do all layers balance? | [Monthly bridge](docs/batches.csv), [SQL](sql/marts.sql), [R](audit.R), [Spark](spark_check.py) and [dbt](tests/reconcile.sql) |
+          | What is tested before release? | [Controls](docs/controls.csv), [negative tests](test_lake.py), [workflow](.github/workflows/checks.yml) and [manifest](docs/release_manifest.json) |
+
+          All regions, claims, providers, amounts and defects are simulated. No employer assets, patient records or production credentials are used. The demo does not establish clinical, privacy or regulatory compliance.
+          END_LAKE
+          cat > RUNBOOK.md <<'END_LAKE'
+          # Rebuild and audit
+
+          Run commands from the repository root in a clean Python 3.12 environment. The default run uses only generated data. Leave Python assertions enabled. Work in a disposable copy because pipeline.py replaces generated outputs under work and docs.
+
+          ~~~sh
+          python -m pip install -r requirements.txt
+          python -m unittest -v
+          python pipeline.py
+          python verify.py
+          python -m pip install playwright
+          python -m playwright install chromium
+          python smoke.py
+          Rscript audit.R
+          ~~~
+
+          Open docs/index.html offline. The report embeds its own data. python online.py compares each public file with an unmodified checkout. Regenerated Excel files may have different ZIP timestamps, so use the released copy for online checks. The release manifest covers CSV, HTML and the desktop packages. Excel is compared cell by cell during rebuild and byte by byte after deployment.
+
+          ## Additional checks
+
+          - Docker Compose requires a temporary alphanumeric CATALOG_DEMO_PASSWORD environment variable. Run docker compose up --build --exit-code-from verify. The PostgreSQL service has no published port. Remove the disposable lab containers with docker compose down.
+          - For Spark and dbt use the versions and commands in the analytics job. Spark uses only active Parquet files. dbt independently rolls up the gold Parquet file and checks for missing periods or amount mismatches against the delivery ledger.
+          - Install fastapi and uvicorn to run python -m uvicorn api:app --host 127.0.0.1 locally. GET /reports/gold?period=2025-12 returns 24 groups. No HTTP write operation is provided.
+          - The workflow uploads only docs after validation. Check the deployed evidence artifact for commit and run ID. To roll back, revert the offending commit and rerun release checks.
+
+          ## Operating rules
+
+          Bronze contains fictional member tokens. Quarantine stays local. Silver retains a claim key and provider key but drops member and note. Gold groups by month, region and service, with a demo minimum of 11 rows. Spending uses integer cents. Paid per claim divides total paid by total volume. Blank first-month change has no prior month.
+
+          The gate blocks schema drift, conflicting duplicates, unsafe projections and batches at or above a 6% hold rate. These thresholds are illustrative. A batch failure stops the staged build. The simulated queues are read-only. The assigned role investigates the cause, records a decision separately, rebuilds a clean candidate and checks the active hash, count, cents and replay before closure. Review output files for new fields before approving a schema change. Use disposable local snapshots and remove them after testing.
+
+          The 39 control names cover 404 executions including partition drills and pruning checks. The privacy checks exercise known synthetic markers and a field allowlist. They are not a general-purpose sensitive-text classifier. The local partition pattern does not implement a full distributed table format.
+          END_LAKE
+          cat > Tableau.txt <<'END_LAKE'
+          Gold / Paid USD
+          SUM([paid_cents])/100
+          Gold / Paid per claim
+          SUM([paid_cents])/100/SUM([claims])
+          Batches / Hold rate
+          SUM([held])/SUM([received])
+          Batches / Ledger residual
+          SUM([source_cents])-SUM([paid_cents])-SUM([held_cents])
+          END_LAKE
+          cat > advanced.py <<'END_LAKE'
+          import os,duckdb,psycopg,sqlite3
+          from pathlib import Path
+          from fastapi.testclient import TestClient
+          from api import app
+          client=TestClient(app)
+          assert len(client.get('/reports/gold?period=2025-01').json())==24
+          assert client.post('/reports/gold').status_code==405
+          assert client.get('/reports/silver').status_code==404
+          db=sqlite3.connect('work/lake.db')
+          expected=db.execute('select period,region,service,claims,paid_cents from gold order by 1,2,3').fetchall()
+          paths=[str(Path('work/silver')/('period='+p.name)/(p.read_text()+'.parquet')) for p in Path('work/active').iterdir()]
+          sql='select period,region,service,count(*),sum(paid_cents) from active group by 1,2,3 order by 1,2,3'
+          con=duckdb.connect(config={'threads':2})
+          con.read_parquet(paths,hive_partitioning=False).create_view('active')
+          assert con.execute(sql).fetchall()==expected
+          with psycopg.connect(os.environ['CATALOG_DSN']) as pg:
+              pg.execute('create temporary table active(period text,region text,service text,paid_cents bigint)')
+              with pg.cursor().copy('copy active from stdin') as c:
+                  for row in db.execute('select period,region,service,paid_cents from silver'):c.write_row(row)
+              assert pg.execute(sql).fetchall()==expected
+          print('Matched every aggregate across SQLite, PostgreSQL and DuckDB')
+          END_LAKE
+          cat > api.py <<'END_LAKE'
+          from fastapi import FastAPI,HTTPException
+          import csv
+          from pathlib import Path
+          app=FastAPI(title='Synthetic lakehouse',docs_url=None,redoc_url=None)
+          @app.get('/reports/{report}')
+          def summary(report:str,period:str|None=None):
+              if report not in ('gold','monthly','batches','exceptions','checks','scans'):
+                  raise HTTPException(404)
+              with (Path(__file__).parent/'docs'/(report+'.csv')).open(encoding='utf8') as f:
+                  return [r for r in csv.DictReader(f) if period is None or r.get('period')==period]
+          END_LAKE
+          cat > audit.R <<'END_LAKE'
+          read <- function(k) read.csv(paste0("docs/",k,".csv"))
+          b <- read("batches")
+          g <- read("gold")
+          q <- read("exceptions")
+          stopifnot(nrow(b)==12,nrow(g)==288,all(g$claims>=11),sum(g$paid_cents)==3058032980)
+          for (p in b$period){
+            x <- subset(b,period==p)
+            y <- subset(g,period==p)
+            z <- subset(q,period==p)
+            stopifnot(sum(y$claims)==x$accepted,sum(z$records)==x$held,
+            sum(y$paid_cents)+sum(z$paid_cents)==x$source_cents,
+            x$received==x$accepted+x$held)
+          }
+          print(aggregate(paid_cents~service,g,sum))
+          END_LAKE
+          cat > aws/README.md <<'END_LAKE'
+          # AWS reference deployment boundary
+
+          No AWS resources are created by the application or CI. CI runs Terraform initialization without a remote backend and validates the configuration. No cloud credentials are required. The Python handler is tested with synthetic summaries.
+
+          | Component | Scope |
+          |---|---|
+          | S3 | Versioned bucket with encryption and public access blocked |
+          | Glue Data Catalog | External table for the single approved Parquet snapshot under gold/ |
+          | Athena | Workgroup with encrypted results and a per-query scan limit. See athena.sql. |
+          | Lambda | Evaluate row conservation, cents, hold limit and explicit privacy decision on a supplied summary |
+          | Step Functions | Invoke the checker and route failure to a failed execution |
+          | CloudWatch | Failed execution alarm without an outbound notification target |
+
+          For a local configuration check run terraform -chdir=aws init -backend=false followed by terraform -chdir=aws validate. Use a disposable directory. No apply step is included. The gate accepts a trusted summary only. Its role cannot read the bucket. An authorized operator would need to provide the prepared gold object and submit a reviewed summary. The system does not claim automated cloud ingestion or deployed orchestration.
+
+          Before any real deployment review account permissions, access logging, retention, cost controls, publisher isolation, conditional promotion, notification targets and teardown of versioned objects. Never upload the raw or quarantine directories. The local active-reference mechanism is independent of this infrastructure example.
+          END_LAKE
+          cat > aws/athena.sql <<'END_LAKE'
+          SELECT period,region,sum(claims) AS approved,
+                 sum(paid_cents)/100.0 AS paid_usd
+          FROM approved_spending
+          GROUP BY period,region ORDER BY period,region;
+          END_LAKE
+          cat > aws/gate.py <<'END_LAKE'
+          """Evaluate a synthetic batch summary. No object access or publication rights."""
+          def handler(event,context):
+              keys='received accepted held source_cents paid_cents held_cents'.split()
+              if not isinstance(event,dict) or any(type(event.get(k)) is not int for k in keys):
+                  return {'approved':False}
+              n,a,h,src,paid,held=(event[k] for k in keys)
+              return {'approved':n==a+h and a>0 and 0<=100*h<6*n and paid>=0 and src==paid+held
+                      and event.get('privacy_pass') is True}
+          END_LAKE
+          cat > aws/main.tf <<'END_LAKE'
+          terraform {
+            required_providers {
+              aws = {
+                source = "hashicorp/aws"
+                version = "~> 5.0"
+              }
+              archive = {
+                source = "hashicorp/archive"
+                version = "~> 2.5"
+              }
+            }
+          }
+          provider "aws" {
+            region = "us-east-1"
+          }
+          variable "prefix" {
+            type = string
+            default = "claims_lab"
+            validation {
+              condition = can(regex("^[a-z][a-z0-9_]{2,22}$", var.prefix))
+              error_message = "Use 3 to 23 lowercase letters, digits or underscores starting with a letter."
+            }
+          }
+          resource "aws_s3_bucket" "lake" {
+            bucket_prefix = "synthetic-claims-"
+          }
+          resource "aws_s3_bucket_public_access_block" "private" {
+            bucket = aws_s3_bucket.lake.id
+            block_public_acls = true
+            block_public_policy = true
+            ignore_public_acls = true
+            restrict_public_buckets = true
+          }
+          resource "aws_s3_bucket_versioning" "history" {
+            bucket = aws_s3_bucket.lake.id
+            versioning_configuration {
+              status = "Enabled"
+            }
+          }
+          resource "aws_s3_bucket_server_side_encryption_configuration" "storage" {
+            bucket = aws_s3_bucket.lake.id
+            rule {
+              apply_server_side_encryption_by_default {
+                sse_algorithm = "AES256"
+              }
+            }
+          }
+          resource "aws_glue_catalog_database" "claims" {
+            name = var.prefix
+          }
+          resource "aws_glue_catalog_table" "spend" {
+            database_name = aws_glue_catalog_database.claims.name
+            name = "approved_spending"
+            table_type = "EXTERNAL_TABLE"
+            parameters = { classification = "parquet", EXTERNAL = "TRUE" }
+            storage_descriptor {
+              location = format("s3://%s/gold/",aws_s3_bucket.lake.id)
+              input_format = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat"
+              output_format = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat"
+              ser_de_info {
+                serialization_library = "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe"
+              }
+              dynamic "columns" {
+                for_each = ["period","region","service","claims","paid_cents","allowed_cents","difference_cents"]
+                content {
+                  name = columns.value
+                  type = columns.key < 3 ? "string" : "bigint"
+                }
+              }
+            }
+          }
+          resource "aws_athena_workgroup" "review" {
+            name = var.prefix
+            configuration {
+              enforce_workgroup_configuration = true
+              publish_cloudwatch_metrics_enabled = true
+              bytes_scanned_cutoff_per_query = 104857600
+              result_configuration {
+                output_location = format("s3://%s/results/",aws_s3_bucket.lake.id)
+                encryption_configuration {
+                  encryption_option = "SSE_S3"
+                }
+              }
+            }
+          }
+          resource "aws_iam_role" "role" {
+            for_each = toset(["states","lambda"])
+            name_prefix = format("%s-%s-",var.prefix,each.key)
+            assume_role_policy = jsonencode({
+              Version = "2012-10-17"
+              Statement = [{Effect="Allow",Action="sts:AssumeRole",Principal={Service=format("%s.amazonaws.com",each.key)}}]
+            })
+          }
+          data "archive_file" "gate" {
+            type = "zip"
+            source_file = format("%s/gate.py",path.module)
+            output_path = format("%s/gate.zip",path.module)
+          }
+          resource "aws_lambda_function" "validate" {
+            function_name = var.prefix
+            role = aws_iam_role.role["lambda"].arn
+            filename = data.archive_file.gate.output_path
+            source_code_hash = data.archive_file.gate.output_base64sha256
+            handler = "gate.handler"
+            runtime = "python3.12"
+          }
+          resource "aws_iam_role_policy" "invoke" {
+            role = aws_iam_role.role["states"].id
+            policy = jsonencode({
+              Version="2012-10-17"
+              Statement=[{Effect="Allow",Action="lambda:InvokeFunction",Resource=aws_lambda_function.validate.arn}]
+            })
+          }
+          resource "aws_sfn_state_machine" "review" {
+            name = var.prefix
+            role_arn = aws_iam_role.role["states"].arn
+            depends_on = [aws_iam_role_policy.invoke]
+            definition = jsonencode({
+              StartAt="Check"
+              States={
+                Check={Type="Task",Resource=aws_lambda_function.validate.arn,Next="Route"}
+                Route={Type="Choice",Choices=[{Variable="$.approved",BooleanEquals=true,Next="Pass"}],Default="Hold"}
+                Hold={Type="Fail",Error="LedgerMismatch"}
+                Pass={Type="Succeed"}
+              }
+            })
+          }
+          resource "aws_cloudwatch_metric_alarm" "failure" {
+            alarm_name = format("%s-release-blocked",var.prefix)
+            comparison_operator = "GreaterThanOrEqualToThreshold"
+            evaluation_periods = 1
+            metric_name = "ExecutionsFailed"
+            namespace = "AWS/States"
+            period = 300
+            statistic = "Sum"
+            threshold = 1
+            treat_missing_data = "notBreaching"
+            dimensions = { StateMachineArn=aws_sfn_state_machine.review.arn }
+          }
+          END_LAKE
+          cat > compose.yaml <<'END_LAKE'
+          services:
+            pg:
+              image: postgres:16
+              environment:
+                POSTGRES_PASSWORD: ${CATALOG_DEMO_PASSWORD:?set a disposable alphanumeric demo password}
+              healthcheck:
+                test: ["CMD-SHELL","pg_isready -U postgres"]
+                interval: 3s
+                retries: 20
+            verify:
+              build: .
+              depends_on:
+                pg:
+                  condition: service_healthy
+              environment:
+                CATALOG_DSN: postgresql://postgres:${CATALOG_DEMO_PASSWORD}@pg/postgres
+              command: ["sh","-ec","python pipeline.py && python verify.py && python advanced.py --postgres"]
+          END_LAKE
+          cat > dbt_project.yml <<'END_LAKE'
+          name: claims_lab
+          version: '1.0.0'
+          profile: claims_lab
+          model-paths: [models]
+          test-paths: [tests]
+          END_LAKE
+          cat > desktop.py <<'END_LAKE'
+          """Build five portable aggregate views. Desktop opening remains a manual release check."""
+          import json, csv, io, zipfile, uuid, xml.etree.ElementTree as ET
+          from xml.sax.saxutils import escape
+
+
+          def pack(dest,entries):
+              with zipfile.ZipFile(dest,'w') as z:
+                  for name,value in entries.items():
+                      info=zipfile.ZipInfo(name)
+                      info.create_system=3
+                      z.writestr(info,value,compress_type=zipfile.ZIP_STORED)
+              with zipfile.ZipFile(dest) as z:
+                  assert z.testzip() is None
+                  for name in z.namelist():
+                      if name.endswith('.twb'):ET.fromstring(z.read(name))
+                      elif not name.endswith('.csv'):json.loads(z.read(name))
+
+
+          def build(folder,d):
+              views=[
+                  ('Monthly paid USD',[(r['period'],r['paid_cents']/100) for r in d['monthly']]),
+                  ('Hold rate percent',[(r['period'],r['hold_pct']) for r in d['batches']]),
+                  ('Held rows by reason',[(k,sum(r['records'] for r in d['exceptions'] if r['reason']==k)) for k in sorted({x['reason'] for x in d['exceptions']})]),
+                  ('Annual service USD',[(k,sum(r['paid_cents'] for r in d['gold'] if r['service']==k)/100) for k in sorted({x['service'] for x in d['gold']})]),
+                  ('Rows avoided percent',[(str(r['months'])+' months',r['rows_avoided_pct']) for r in d['scans']])]
+              entries={}
+              sources=[]
+              sheets=[]
+              tables=[]
+              sections=[]
+              for i,(title,rows) in enumerate(views):
+                  key='View'+str(i+1)
+                  assert len(rows)==len(set(x[0] for x in rows)) and all(x[1] is not None for x in rows)
+                  buf=io.StringIO()
+                  csv.writer(buf,lineterminator='\n').writerows([['Category','Metric'],*rows])
+                  entries['Data/'+key+'.csv']=buf.getvalue()
+                  columns="""<column datatype='string' name='[Category]' role='dimension' type='nominal'/>
+                  <column datatype='real' name='[Metric]' role='measure' type='quantitative'/>"""
+                  sources.append(f"""<datasource caption='{title}' inline='true' name='{key}' version='18.1'>
+                  <connection class='textscan' directory='Data' filename='{key}.csv' separator=',' header='yes' charset='UTF-8'>
+                  <relation name='{key}' table='[{key}#csv]' type='table'><columns header='yes' separator=','>
+                  <column datatype='string' name='Category' ordinal='0'/><column datatype='real' name='Metric' ordinal='1'/>
+                  </columns></relation></connection>{columns}</datasource>""")
+                  sheets.append(f"""<worksheet name='{title}'><table><view><datasources><datasource caption='{title}' name='{key}'/></datasources>
+                  <datasource-dependencies datasource='{key}'>{columns}
+                  <column-instance column='[Category]' derivation='None' name='[none:Category:nk]' pivot='key' type='nominal'/>
+                  <column-instance column='[Metric]' derivation='Sum' name='[sum:Metric:qk]' pivot='key' type='quantitative'/>
+                  </datasource-dependencies><aggregation value='true'/></view><style/><panes><pane><view><breakdown value='auto'/></view><mark class='Bar'/></pane></panes>
+                  <rows>[{key}].[none:Category:nk]</rows><cols>[{key}].[sum:Metric:qk]</cols></table></worksheet>""")
+                  m='#table(type table [Category=text, Metric=number], {'+','.join('{'+json.dumps(a,ensure_ascii=False)+','+str(b)+'}' for a,b in rows)+'})'
+                  tables.append(dict(name=key,columns=[dict(name=k,dataType=t,sourceColumn=k,summarizeBy='none') for k,t in [('Category','string'),('Metric','double')]],partitions=[dict(name=key,mode='import',source=dict(type='m',expression=m))]))
+                  refs=[key+'.Category',key+'.Metric']
+                  selects=[{'Column':{'Expression':{'SourceRef':{'Source':'v'}},'Property':k},'Name':ref} for k,ref in zip(['Category','Metric'],refs)]
+                  visual=dict(visualType='tableEx',projections={'Values':[dict(queryRef=x) for x in refs]},prototypeQuery={'Version':2,'From':[dict(Name='v',Entity=key,Type=0)],'Select':selects},drillFilterOtherVisuals=True)
+                  pos=dict(x=40,y=34,z=0,width=800,height=620,tabOrder=0)
+                  conf=dict(name=f'{i+1:020x}',layouts=[dict(id=0,position=pos)],singleVisual=visual)
+                  sections.append(dict(name='ReportSection'+str(i),displayName=title,ordinal=i,filters='[]',width=900,height=700,displayOption=1,visualContainers=[dict(**pos,config=json.dumps(conf),filters='[]')]))
+              entries['Lakehouse.twb']="""<?xml version="1.0" encoding="utf-8"?>
+          <workbook original-version="18.1" source-build="2022.4.0 (20224.22.1202.2325)" source-platform="win" version="18.1"><preferences/><datasources>"""+''.join(sources)+'</datasources><worksheets>'+''.join(sheets)+'</worksheets></workbook>'
+              pack(folder/'Lakehouse.twbx',entries)
+              power={'Lakehouse.pbip':dict(version='1.0',artifacts=[dict(report=dict(path='Lakehouse.Report'))],settings=dict(enableAutoRecovery=True)),
+              'Lakehouse.Report/definition.pbir':dict(version='1.0',datasetReference=dict(byPath=dict(path='../Lakehouse.SemanticModel'))),
+              'Lakehouse.Report/report.json':dict(config=json.dumps(dict(version='5.55',activeSectionIndex=0)),filters='[]',sections=sections,resourcePackages=[],layoutOptimization=0),
+              'Lakehouse.SemanticModel/definition.pbism':dict(version='1.0',settings={}),
+              'Lakehouse.SemanticModel/model.bim':dict(name='Lakehouse',compatibilityLevel=1550,model=dict(culture='en-US',tables=tables))}
+              pack(folder/'Lakehouse-PowerBI.zip',{k:json.dumps(v,indent=2) for k,v in power.items()})
+          END_LAKE
+          cat > lake.py <<'END_LAKE'
+          """Rebuild an isolated synthetic lake. Nothing here reads patient data."""
+          import csv, hashlib, json, sqlite3, shutil, tempfile
+          from collections import Counter
+          from pathlib import Path
+          from contextlib import closing
+          import pyarrow as pa
+          import pyarrow.parquet as pq
+
+          ROOT=Path(__file__).resolve().parent
+          MONTHS=[f'2025-{i:02}' for i in range(1,13)]
+          REGIONS=['CT','MA','ME','NH','RI','VT']
+          SERVICES=['Inpatient','Outpatient','Pharmacy','Professional']
+          BASE=[685000,73500,12000,24500]
+          PROVIDERS={f'P{i:03}':REGIONS[i%6] for i in range(120)}
+          SAFE='claim period provider region service paid_cents allowed_cents'.split()
+          RAW=set(SAFE+['member','note'])
+          RULES={
+           'Duplicate':('Ingestion','Discard identical replay'),
+           'Unknown provider':('Network','Check provider dimension'),
+           'Invalid balance':('Finance','Request corrected amounts'),
+           'Unexpected text':('Privacy','Hold unstructured payload'),
+           'Region conflict':('Network','Reconcile provider region'),
+           'Unknown service':('Steward','Review mapping'),
+           'Missing member':('Eligibility','Verify source completeness')}
+          def digest(rows):
+              return hashlib.sha256(json.dumps(rows,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+
+          def fixture(m):
+              rows=[]
+              for i in range(2400):
+                  n=2400*m+i
+                  # Stable variation across platforms, independent of the process random seed.
+                  v=int(hashlib.sha256(f'demo/{n}'.encode()).hexdigest()[:14],16)
+                  p=f'P{v%120:03}'
+                  j=[0,1,1,1,2,2,3,3,3,3][(v//120)%10]
+                  paid=BASE[j]*(65+(v//1200)%77+m)//100
+                  r=dict(claim=f'C{n:06}',period=MONTHS[m],provider=p,region=PROVIDERS[p],service=SERVICES[j],
+                         paid_cents=paid,allowed_cents=paid+v%4500,member=f'SYNTH-{n%5300:05}',note='')
+                  if i%(81+m)==1:r['provider']='P999'
+                  elif i%123==3:r['paid_cents']=-500
+                  elif i%(182-m*5)==5:r['note']='CANARY@example.invalid'
+                  elif i%231==7:r['region']='XX'
+                  elif i%301==9:r['service']='Pending'
+                  elif i%421==11:r['member']=''
+                  rows.append(r)
+              return rows+[x.copy() for x in rows[:10+m]]
+
+          def route(r,seen,period):
+              if set(r)!=RAW or r['period']!=period:raise ValueError('Schema or partition drift')
+              if r['claim'] in seen:
+                  if seen[r['claim']]!=r:raise ValueError('Conflicting replay')
+                  return 'Duplicate'
+              seen[r['claim']]=r
+              if r['note']:return 'Unexpected text'
+              if not r['member']:return 'Missing member'
+              if r['provider'] not in PROVIDERS:return 'Unknown provider'
+              if PROVIDERS[r['provider']]!=r['region']:return 'Region conflict'
+              if r['service'] not in SERVICES:return 'Unknown service'
+              if not 0<=r['paid_cents']<=r['allowed_cents']:return 'Invalid balance'
+              return 'Accepted'
+
+          def gate(rows):
+              if not rows or any(set(r)!=set(SAFE) or 'SYNTH-' in str(r) or '@' in str(r) for r in rows):
+                  raise ValueError('Privacy boundary')
+              if len({r['claim'] for r in rows})!=len(rows):raise ValueError('Duplicate key')
+
+          def write(path,rows):
+              path.parent.mkdir(exist_ok=True,parents=True)
+              pq.write_table(pa.Table.from_pylist(rows),path,compression='snappy')
+              result=pq.ParquetFile(path).read().to_pylist()
+              if digest(rows)!=digest(result):raise ValueError('Round trip mismatch')
+              return result
+
+          def publish(folder,period,rows,fault=None):
+              # Validate a staged immutable version before switching the active reference.
+              gate(rows)
+              for r in rows:
+                  if r['period']!=period or r['provider'] not in PROVIDERS or PROVIDERS[r['provider']]!=r['region'] or r['service'] not in SERVICES or not 0<=r['paid_cents']<=r['allowed_cents']:
+                      raise ValueError('Invalid partition')
+              key=digest(rows)
+              pointer=folder/'active'/period
+              pointer.parent.mkdir(exist_ok=True)
+              if pointer.exists() and pointer.read_text()==key:
+                  if digest(pq.ParquetFile(folder/'silver'/('period='+period)/(key+'.parquet')).read().to_pylist())!=key:
+                      raise ValueError('Active partition changed')
+                  return 'Replay skipped'
+              staged=folder/'stage.parquet'
+              write(staged,rows)
+              if fault=='interrupt':raise InterruptedError('Interrupted before promotion')
+              final=folder/'silver'/('period='+period)/(key+'.parquet')
+              final.parent.mkdir(parents=True,exist_ok=True)
+              staged.replace(final)
+              temp=pointer.with_suffix('.new')
+              temp.write_text(key)
+              temp.replace(pointer)
+              return 'Published'
+
+          def reconcile(total,accepted,held):
+              if total!=accepted+held:raise ValueError('Out of balance')
+
+          def build(folder):
+              folder.mkdir(exist_ok=True,parents=True)
+              d={k:[] for k in 'batches exceptions registry events checks controls partitions'.split()}
+              silver=[]
+              def check(period,name,ok):
+                  if not ok:raise ValueError((period,name))
+                  d['checks'].append(dict(period=period,control=name,result='Pass'))
+              for m,period in enumerate(MONTHS):
+                  raw=fixture(m)
+                  bronze=folder/'bronze'/f'{period}.jsonl'
+                  bronze.parent.mkdir(exist_ok=True)
+                  bronze.write_bytes(''.join(json.dumps(r)+'\n' for r in raw).encode())
+                  source=[json.loads(x) for x in bronze.read_text().splitlines()]
+                  seen={}
+                  good=[]
+                  held=[]
+                  for r in source:
+                      reason=route(r,seen,period)
+                      if reason=='Accepted':good.append({k:r[k] for k in SAFE})
+                      else:held.append(dict(**r,reason=reason))
+                  if len(held)*100>=6*len(source):raise ValueError('Hold threshold')
+                  write(folder/'quarantine'/f'{period}.parquet',held)
+                  cost=lambda rs:sum(x['paid_cents'] for x in rs)
+                  reconcile(cost(raw),cost(good),cost(held))
+                  for reason,(owner,action) in RULES.items():
+                      pool=[r for r in held if r['reason']==reason]
+                      d['exceptions'].append(dict(period=period,reason=reason,records=len(pool),paid_cents=cost(pool),owner=owner,action=action))
+                  def event(stage,status,detail):
+                      d['events'].append(dict(period=period,step=len(d['events'])+1,stage=stage,status=status,detail=detail))
+                  event('Bronze','Received','Synthetic JSON lines')
+                  if m in (2,6,9):
+                      try:
+                          if m==2:route(dict(raw[0],extra='new'),{},period)
+                          if m==6:publish(folder,period,[dict(good[0],note='CANARY@example.invalid')]+good[1:])
+                          if m==9:
+                              publish(folder,period,good[1:])
+                              publish(folder,period,good,'interrupt')
+                      except (ValueError,InterruptedError) as exc:
+                          ptr=folder/'active'/period
+                          check(period,'Previous pointer retained',ptr.read_text()==digest(good[1:]) if m==9 else not ptr.exists())
+                          event('Fault drill','Blocked',str(exc))
+                      else:raise AssertionError('Expected a blocked promotion')
+                  status=publish(folder,period,good)
+                  event('Silver',status,'Clean candidate after checks')
+                  event('Replay',publish(folder,period,good),'Same content fingerprint')
+                  key=(folder/'active'/period).read_text()
+                  path=folder/'silver'/('period='+period)/(key+'.parquet')
+                  active=pq.ParquetFile(path).read().to_pylist()
+                  gate(active)
+                  silver.extend(active)
+                  d['partitions'].append(dict(period=period,rows=len(active),active_sha256=key,versions=len(list(path.parent.glob('*.parquet')))))
+                  d['batches'].append(dict(period=period,received=len(raw),accepted=len(active),held=len(held),
+                      hold_pct=round(100*len(held)/len(raw),3),source_cents=cost(source),paid_cents=cost(active),
+                      held_cents=cost(held),balance_cents=cost(source)-cost(active)-cost(held)))
+                  for name,ok in {
+                  'Input fingerprint':digest(source)==digest(raw),'Required columns':all(set(r)==RAW for r in source),
+                  'Delivery size':len(source)==2410+m,'Partition match':all(r['period']==period for r in active),
+                  'Count conservation':len(source)==len(active)+len(held),'Cent conservation':cost(raw)==cost(active)+cost(held),
+                  'Key uniqueness':len({r['claim'] for r in active})==len(active),'Provider exists':all(r['provider'] in PROVIDERS for r in active),
+                  'Region agrees':all(PROVIDERS[r['provider']]==r['region'] for r in active),
+                  'Service domain':all(r['service'] in SERVICES for r in active),'Nonnegative':min(r['paid_cents'] for r in active)>=0,
+                  'Paid within allowance':all(r['paid_cents']<=r['allowed_cents'] for r in active),
+                  'No member field':all('member' not in r for r in active),'No notes':all('note' not in r for r in active),
+                  'Content address':digest(active)==key,'Replay idempotent':d['events'][-1]['status']=='Replay skipped',
+                  'Hold threshold below 6 percent':len(held)*100<6*len(source),
+                  'Reject categories':set(r['reason'] for r in held)<=set(RULES),
+                  'Exactly one active reference':len(list((folder/'active').glob(period+'*')))==1}.items():check(period,name,ok)
+              dbpath=folder/'lake.db'
+              dbpath.unlink(missing_ok=True)
+              with closing(sqlite3.connect(dbpath)) as db:
+                  db.row_factory=sqlite3.Row
+                  db.execute('create table providers(provider text primary key,region text)')
+                  db.executemany('insert into providers values (?,?)',PROVIDERS.items())
+                  db.execute('create table silver(claim text, period text,provider text, region text, service text, paid_cents integer, allowed_cents integer)')
+                  db.executemany('insert into silver values (?,?,?,?,?,?,?)',[tuple(r.values()) for r in silver])
+                  db.executescript((ROOT/'sql/marts.sql').read_text())
+                  for k,order in [('gold','1,2,3'),('monthly','1'),('service_rank','1,2,3'),('provider_audit','1,2')]:
+                      d[k]=[dict(r) for r in db.execute('select * from '+k+' order by '+order)]
+                  check('Annual','No orphans',db.execute('select count(*) from orphan').fetchone()[0]==0)
+                  db.commit()
+              gold=write(folder/'gold'/'spending.parquet',d['gold'])
+              for a,b in zip(d['batches'],d['monthly'],strict=True):
+                  subset=[r for r in gold if r['period']==b['period']]
+                  for name,ok in {
+                  'Period order':a['period']==b['period'],'Gold count':a['accepted']==b['claims'],
+                  'SQL payment':a['paid_cents']==b['paid_cents'],'Complete cells':len(subset)==24,
+                  'Minimum cohort':min(r['claims'] for r in subset)>=11,
+                  'Allowance bridge':all(r['allowed_cents']==r['paid_cents']+r['difference_cents'] for r in subset),
+                  'Region count':len({r['region'] for r in subset})==6,'Service count':len({r['service'] for r in subset})==4,
+                  'Visible fields':not set(subset[0])&{'member','note','claim','provider'},
+                  'Finance positive':b['paid_cents']>0,
+                  'Provider total':sum(r['claims'] for r in d['provider_audit'])==len(silver),
+                  'Exception count':sum(r['records'] for r in d['exceptions'] if r['period']==a['period'])==a['held'],
+                  'Replay count':next(r['records'] for r in d['exceptions'] if r['period']==a['period'] and r['reason']=='Duplicate')==10+MONTHS.index(a['period']),
+                  'Nonempty active':bool(a['accepted'])}.items():check(a['period'],name,ok)
+              d['registry']=[dict(field=k,classification='Restricted demo' if k in ['member','note'] else 'Internal demo',
+                  silver='Keep' if k in SAFE else 'Drop',gold='Group' if k in ['period','region','service'] else 'Sum' if k.endswith('cents') else 'Exclude',
+                  owner='Finance' if k.endswith('cents') else 'Steward') for k in sorted(RAW)]
+              d['scans']=[]
+              for n in (1,3,6,12):
+                  periods=MONTHS[-n:]
+                  selected=[]
+                  for x in d['partitions'][-n:]:
+                      selected+=pq.ParquetFile(folder/'silver'/('period='+x['period'])/(x['active_sha256']+'.parquet')).read(columns=['paid_cents']).column(0).to_pylist()
+                  check('Annual',f'Pruning {n} months',sum(selected)==sum(r['paid_cents'] for r in silver if r['period'] in periods))
+                  d['scans'].append(dict(months=n,objects=n,full_rows=len(silver),read_rows=len(selected),rows_avoided_pct=round(100*(1-len(selected)/len(silver)),2),paid_cents=sum(selected)))
+              d['controls']=[dict(control=k,executions=v,status='Pass') for k,v in sorted(Counter(r['control'] for r in d['checks']).items())]
+              return d
+          END_LAKE
+          cat > models/spend.sql <<'END_LAKE'
+          select period, sum(claims) as accepted, sum(paid_cents) as paid_cents
+          from read_parquet('work/gold/spending.parquet')
+          group by 1
+          END_LAKE
+          cat > online.py <<'END_LAKE'
+          """Public GET checks only, with limited retries for Pages propagation."""
+
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          from urllib.request import urlopen
+          import time, os
+
+          BASE = "https://yuqi-han.github.io/healthcare-cloud-data-platform/"
+
+
+          def check(path):
+              for retry in range(6):
+                  try:
+                      with urlopen(
+                          BASE + path.name + "?release=" + os.getenv("GITHUB_SHA", "lake10"),
+                          timeout=25,
+                      ) as r:
+                          if r.read() != path.read_bytes():
+                              raise ValueError(path.name)
+                      print("OK", path.name)
+                      return
+                  except (OSError, ValueError):
+                      if retry == 5:
+                          raise
+                      time.sleep(5)
+
+
+          if __name__ == "__main__":
+              with ThreadPoolExecutor(4) as pool:
+                  list(pool.map(check, Path("docs").iterdir()))
+          END_LAKE
+          cat > pipeline.py <<'END_LAKE'
+          from pathlib import Path
+          from lake import build, ROOT
+          import csv,json,xlsxwriter
+          SITE=ROOT/'docs'
+
+          def render(data, path):
+              path.mkdir(exist_ok=True)
+              with xlsxwriter.Workbook(
+                  path / "lakehouse.xlsx", {"strings_to_formulas": False, "strings_to_urls": False}
+              ) as book:
+                  fmt = book.add_format(
+                      {
+                          "bold": True,
+                          "font_size": 14,
+                          "font_color": "white",
+                          "bg_color": "#163552",
+                          "valign": "vcenter",
+                      }
+                  )
+                  idx = book.add_worksheet("Index")
+                  idx.set_column(0, 1, 28)
+                  idx.write_row(0, 0, ["Claims Lakehouse", "Rows"], fmt)
+                  for i, (k, rows) in enumerate(data.items(), 1):
+                      with (path / (k + ".csv")).open("w", encoding="utf8", newline="") as f:
+                          if not rows:
+                              f.write("status\n")
+                              continue
+                          writer = csv.DictWriter(
+                              f, fieldnames=list(rows[0]), lineterminator="\n"
+                          )
+                          writer.writeheader()
+                          writer.writerows(rows)
+                      if not rows:
+                          idx.write(i, 0, k)
+                          idx.write(i, 1, 0)
+                          s = book.add_worksheet(k)
+                          s.write(0, 0, "No findings")
+                          continue
+                      idx.write_url(i, 0, "internal:" + k + "!A1", string=k)
+                      idx.write(i, 1, len(rows))
+                      s = book.add_worksheet(k)
+                      s.merge_range(
+                          0, 0, 0, len(rows[0]) - 1, "SYNTHETIC    /    " + k.upper(), fmt
+                      )
+                      s.set_row(0, 32)
+                      s.freeze_panes(3, 1)
+                      s.add_table(
+                          2,
+                          0,
+                          len(rows) + 2,
+                          len(rows[0]) - 1,
+                          {
+                              "columns": [{"header": a} for a in rows[0]],
+                              "style": "Table Style Medium 2",
+                          },
+                      )
+                      for j, a in enumerate(rows[0]):
+                          s.set_column(
+                              j,
+                              j,
+                              min(64, max([18, len(a) + 3] + [len(str(r[a])) + 2 for r in rows])),
+                          )
+                      for j, r in enumerate(rows, 3):
+                          s.write_row(j, 0, list(r.values()))
+              text = (
+                  (ROOT / "template.html")
+                  .read_text(encoding="utf8")
+                  .replace(
+                      "__DATA__", json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")
+                  )
+              )
+              (path / "index.html").write_bytes(text.encode())
+              from desktop import build as desktop_build
+              desktop_build(path,data)
+              import hashlib
+              files={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(path.iterdir(),key=lambda f:f.name) if f.suffix in (".csv",".twbx",".zip",".html")}
+              manifest=dict(version="1.0",source="Synthetic fixture v1",checks=len(data["checks"]),sha256=files)
+              (path/"release_manifest.json").write_bytes(json.dumps(manifest,indent=2).encode())
+
+
+
+          if __name__=='__main__':
+              import tempfile,shutil
+              with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+                  data=build(Path(tmp)/'snapshot')
+                  shutil.copytree(Path(tmp)/'snapshot',ROOT/'work',dirs_exist_ok=True)
+              render(data,SITE)
+              print('Rebuilt',len(data),'reports')
+          END_LAKE
+          cat > profiles.yml <<'END_LAKE'
+          claims_lab:
+            target: local
+            outputs:
+              local:
+                type: duckdb
+                path: work/audit.duckdb
+                threads: 2
+          END_LAKE
+          cat > requirements.txt <<'END_LAKE'
+          pyarrow==19.0.1
+          openpyxl==3.1.5
+          XlsxWriter>=3.2.5,<4
+          END_LAKE
+          cat > smoke.py <<'END_LAKE'
+          """Exercise every view, local interactions and download bytes."""
+
+          from playwright.sync_api import sync_playwright
+          import os, sys, csv
+          from pipeline import SITE
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          from threading import Thread
+          from functools import partial
+
+          server = ThreadingHTTPServer(
+              ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(SITE))
+          )
+          Thread(target=server.serve_forever, daemon=True).start()
+          url = f"http://127.0.0.1:{server.server_port}/"
+          with sync_playwright() as p:
+              b = p.chromium.launch(executable_path=os.getenv("CHROME_BIN") or None)
+              t = b.new_page()
+              errors = []
+              t.on("pageerror", lambda err: errors.append(str(err)))
+              t.set_default_timeout(9000)
+              for w in (1440,390):
+                  t.set_viewport_size(dict(width=w,height=980))
+                  t.goto(url)
+                  assert not errors,errors
+                  assert '27,749' in t.inner_text('#content')
+                  if w==1440 and '--capture' in sys.argv:t.screenshot(path='overview.png')
+                  for i in range(8):
+                      t.locator('nav button').nth(i).click()
+                      assert t.evaluate("document.body.scrollWidth<=innerWidth"),(w,i)
+                      assert not errors,errors
+                      if i==0:
+                          t.locator('.bars button').last.click()
+                          assert '2,310' in t.inner_text('#content')
+                      if i==1:assert t.locator('tbody tr').count()==1
+                      if i==2:
+                          t.select_option('#region','CT')
+                          t.select_option('#service','Pharmacy')
+                          with t.expect_download() as info:t.click('#export')
+                          with info.value.path().open() as f:
+                              rs=list(csv.DictReader(f))
+                              assert len(rs)==1 and rs[0]['region']=='CT' and rs[0]['period']=='2025-12' and rs[0]['service']=='Pharmacy'
+                      if i==3:
+                          t.select_option('#reason','Unexpected text')
+                          assert t.locator('tbody tr').count()==1
+                          t.click('#reset')
+                      if i==4:assert 'Interrupted before promotion' in t.inner_text('#table')
+                      if i==5:
+                          assert '91.68%' in t.inner_text('#content')
+                          t.select_option('#months','12')
+                          assert '0%' in t.inner_text('.dark')
+                      if i==6:
+                          t.select_option('#source','checks')
+                          assert t.locator('tbody tr').count()==404
+                  assert t.locator('a[download]').count()==16
+              for link in t.locator('a[download]').all():
+                  with t.expect_download() as info:link.click()
+                  f=info.value
+                  assert f.path().read_bytes()==(SITE/f.suggested_filename).read_bytes()
+              assert not errors,errors
+              b.close()
+          END_LAKE
+          cat > spark_check.py <<'END_LAKE'
+          from pyspark.sql import SparkSession
+          from pathlib import Path
+          import sqlite3
+          spark=SparkSession.builder.master('local[2]').appName('ledger').config('spark.sql.shuffle.partitions','4').getOrCreate()
+          paths=[str(Path('work/silver')/('period='+p.name)/(p.read_text()+'.parquet')) for p in Path('work/active').iterdir()]
+          spark.read.option('recursiveFileLookup','true').parquet(*paths).createOrReplaceTempView('approved')
+          actual=spark.sql('select period,region,service,count(*),sum(paid_cents) from approved group by period,region,service order by period,region,service').collect()
+          expected=sqlite3.connect('work/lake.db').execute('select period,region,service,claims,paid_cents from gold order by 1,2,3').fetchall()
+          assert list(map(tuple,actual))==expected
+          spark.stop()
+          END_LAKE
+          cat > sql/marts.sql <<'END_LAKE'
+          -- One adjudicated synthetic claim in silver. Keep money in integer cents.
+          create unique index claim_key on silver(claim);
+          create view gold as
+          select period,region,service,count(*) claims,sum(paid_cents) paid_cents,
+                 sum(allowed_cents) allowed_cents, sum(allowed_cents-paid_cents) difference_cents
+          from silver group by period,region,service;
+          create view monthly as
+          with base as (select period,sum(claims) claims,sum(paid_cents) paid_cents,
+          sum(allowed_cents) allowed_cents from gold group by period)
+          select *,paid_cents-lag(paid_cents) over(order by period) change_cents,
+          sum(paid_cents) over(order by period) cumulative_cents from base;
+          create view service_rank as
+          select *,dense_rank() over(partition by period,region order by paid_cents desc) spend_rank,
+          round(100.0*paid_cents/sum(paid_cents) over(partition by period,region),2) share_pct from gold;
+          create view provider_audit as
+          select s.region,s.service,count(distinct s.provider) providers,count(*) claims,sum(s.paid_cents) paid_cents
+          from silver s join providers p on s.provider=p.provider and s.region=p.region group by 1,2;
+          create view orphan as select s.claim from silver s left join providers p using(provider) where p.provider is null;
+          END_LAKE
+          cat > template.html <<'END_LAKE'
+          <!doctype html>
+          <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>Claims Lakehouse | Yuqi Han</title>
+          <style>
+          *{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#142e48;font:15px/1.48 system-ui,sans-serif}header{background:#102941;color:white}main,.wrap{width:min(1180px,94%);margin:auto}.flex,.tools,nav,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.flex{justify-content:space-between}.brand{font-size:19px;font-weight:650}.wrap{padding-top:20px}header a{color:#b2e6de}nav{margin-top:20px;gap:3px;flex-wrap:nowrap;overflow:auto}button,select,input{font:inherit;border-radius:7px;background:white;color:#173752;border:1px solid #cfd9e2;padding:8px 12px;max-width:100%;cursor:pointer}button:hover{background:#e4f5f0}nav button{color:#bdd1dd;border:none;background:none;white-space:nowrap;border-radius:6px 6px 0 0;padding:12px 16px}nav .on,nav button:hover{background:#f3f5f8;color:#153d54}main{padding:28px 0}small,label{font-weight:600;font-size:12px;color:#50667c}small{letter-spacing:1px;text-transform:uppercase}h1,h2,p{margin:0 0 9px}h1{letter-spacing:-1.2px;font-size:clamp(25px,3vw,35px)}h2{font-size:18px;letter-spacing:-.4px}p{color:#50667c}article,.tile{padding:20px;background:#fff;border:1px solid #dfe5ec;border-radius:13px;min-width:0}.grid,.pair,.cards{display:grid;gap:14px;margin:16px 0;grid-template-columns:repeat(4,minmax(0,1fr))}.pair{grid-template-columns:1.65fr 1fr}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.tile strong{display:block;font-size:clamp(24px,2.4vw,34px);letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:5px 0}.tile div{font-size:13px;color:#526b7b}.dark{background:#13384b;color:white}.dark p,.dark small{color:#c0e3e8}.dark b{display:block;font:48px Georgia;color:#7be6c3;margin:10px 0}.dark button{background:#ceefe8;border:none;font-size:14px;margin-top:14px}.bars{height:185px;display:flex;align-items:end;gap:1.4%;border-bottom:1px solid #c2d3df;background:repeating-linear-gradient(#ebf0f6 0 1px,transparent 1px 25%);margin:18px 0 36px}.bars button{position:relative;width:100%;background:#257a86;min-width:0;padding:0;border:0;border-radius:5px 5px 0 0}.bars button:hover,.bars .pick{background:#d1832e}.bars span{position:absolute;top:100%;left:50%;transform:translate(-50%,5px);font-size:12px}.row{display:grid;grid-template-columns:33% 1fr auto;gap:10px;align-items:center;margin:13px 0;font-size:14px}.bar{height:11px;background:#edf2f5;border-radius:6px}.bar i{display:block;height:100%;border-radius:6px;background:#248780}.tools{margin:16px 0}label select,label input{margin-left:6px;font-size:14px}.scroll{overflow:auto;max-height:480px}table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}td,th{padding:10px;border-bottom:1px solid #e8eff4}th{position:sticky;top:0;text-transform:capitalize;background:#edf3f8;color:#37526a}a{color:#006f69;text-underline-offset:4px}.cards a{display:block;background:white;border:1px solid #dfe5ec;border-radius:10px;padding:18px;overflow-wrap:anywhere}footer{margin:28px 0;color:#50667c;font-size:13px}.pill{background:#e2f5ee;color:#05644d;padding:5px 11px;border-radius:20px;font-size:13px}.warn{color:#984517}.flow{border-top:4px solid #217a80}.flow:first-child{border-color:#bd7939}.flow:nth-child(2){border-color:#91aaba}.flow:last-child{border-color:#d8b44d}#note{min-height:24px}button:focus-visible,a:focus-visible{outline:3px solid #eaa436}
+          @media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.pair,.cards{grid-template-columns:1fr}.tile,article{padding:13px}.grid,.pair{gap:8px}.brand{font-size:16px}.bars span{font-size:10px}.wrap{padding-top:12px}nav{margin-top:10px}nav button{padding:10px}input{width:145px}.row{font-size:12px}.tile strong{font-size:22px}}
+          @media print{header,.tools,button:not(.bars button){display:none}.scroll{max-height:none;overflow:visible}article{break-inside:avoid}body{print-color-adjust:exact}}
+          </style>
+          <header><div class="wrap"><div class="flex"><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M1 21L17 13L33 21L17 30Z" fill="#f7c16a"/><path d="M1 15L17 7L33 15L17 24Z" fill="#88b5cd"/><path d="M1 9L17 1L33 9L17 18Z" fill="#66d9b5"/></svg>Claims Lakehouse</div><a href="https://github.com/Yuqi-Han/healthcare-cloud-data-platform">GitHub ↗</a></div><nav aria-label="Sections"></nav></div></header>
+          <main><div class="flex"><small>Yuqi Han &nbsp; / &nbsp; Healthcare data platform &nbsp; / &nbsp; 2025 simulation</small><span class="pill">Synthetic · Read only</span></div>
+          <h1 id="title"></h1><p id="desc"></p><div id="tools" class="tools"></div><section id="content"></section>
+          <footer>Independent portfolio study · No patient records · Local Parquet execution · AWS design only · USD</footer></main>
+          <script>
+          const D=__DATA__, $=s=>document.querySelector(s),fmt=x=>x.toLocaleString('en-US'),usd=x=>'$'+(x/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),sum=(rs,k)=>rs.reduce((a,r)=>a+r[k],0),short=x=>x>=1e8?'$'+(x/1e8).toFixed(2)+'M':usd(x)
+          const titles=[
+          ['Overview','Can the claims release be trusted?','Every input row lands in an approved partition or a review queue. Select a month to inspect the ledger.'],
+          ['Lake layers','From source files to spend totals','One active version per month. A retained version is excluded from active reads.'],
+          ['Spending','Where did payments go?','Approved claims only. Region is the synthetic provider location. Select an annual bar to change month.'],
+          ['Exceptions','Why were rows held?','The first failed check determines the queue. Held amounts include signed invalid inputs and duplicate copies.'],
+          ['Recovery','What happens when promotion fails?','Three faults were injected into separate candidate copies. The timeline includes the subsequent clean retries.'],
+          ['Scan lab','How much can a partition skip?','Read only the paid column from the latest active month partitions. Row counts are measured locally.'],
+          ['Controls','What evidence supports release?','Execution results, schema decisions and field ownership. Blocked drills are expected tests.'],
+          ['Downloads','Reproduce the analysis','Full snapshots below. For a subset, export the visible selection on its analysis page.']]
+          let page=0,month='All',region='All',service='All',reason='All',months='1',source='controls'
+          const options=(key,label,values,value)=>'<label>'+label+'<select id="'+key+'">'+values.map(x=>'<option '+(x==value?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'
+          const unique=(rs,k)=>['All',...new Set(rs.map(r=>r[k]))],tile=(a,b,c)=>'<div class="tile"><small>'+a+'</small><strong>'+b+'</strong><div>'+c+'</div></div>',box=(a,b,c='')=>'<article class="'+c+'"><h2>'+a+'</h2>'+b+'</article>',grid=x=>'<div class="grid">'+x+'</div>',pair=(a,b)=>'<div class="pair">'+a+b+'</div>'
+          const byMonth=rows=>rows.filter(r=>month==='All'||month===r.period)
+          const links=['lakehouse.xlsx','Lakehouse.twbx','Lakehouse-PowerBI.zip','release_manifest.json',...Object.keys(D).map(k=>k+'.csv')]
+          function bars(rs,key,display){
+           let max=Math.max(...rs.map(r=>r[key]),1)
+           return rs.map(r=>'<div class="row"><span>'+r.name+'</span><div class="bar"><i style="width:'+100*r[key]/max+'%"></i></div><b>'+display(r[key])+'</b></div>').join('')
+          }
+          function trend(rows,k,display){
+           const max=Math.max(...rows.map(r=>r[k]),1)
+           return '<div class="bars">'+rows.map(r=>'<button aria-label="'+r.period+' '+display(r[k])+'" title="'+r.period+' · '+display(r[k])+'" class="'+(month===r.period?'pick':'')+'" style="height:'+100*r[k]/max+'%" onclick="month=\''+r.period+'\';draw()"><span>'+r.period.slice(5)+'</span></button>').join('')+'</div><p>Annual scale · 0 to '+display(max)+' · months 01–12</p>'
+          }
+          function table(rs){
+           const keys=Object.keys(rs[0]),csv=()=>[keys,...rs.map(r=>Object.values(r))].map(row=>row.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n')
+           $('#table').innerHTML='<div class="flex"><h2>Evidence · '+rs.length+' rows</h2><button id="export">Export selection ↓</button></div><div class="scroll"><table><thead><tr>'+keys.map(k=>'<th>'+k.replaceAll('_',' ')+'</th>').join('')+'</tr></thead><tbody>'+rs.map(r=>'<tr>'+keys.map(k=>'<td class="'+(r[k]==='Blocked'?'warn':'')+'">'+(r[k]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+           $('#export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.download='lake-selection.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+          }
+          function go(i){page=i;draw();window.scrollTo(0,0)}
+          function draw(){
+           document.querySelectorAll('nav button').forEach((b,i)=>b.className=i===page?'on':'')
+           $('#title').textContent=titles[page][1];$('#desc').textContent=titles[page][2]
+           let tools=page<=4?options('month','Period',unique(D.batches,'period'),month):'',html='',rows=byMonth(D.batches)
+           let a=sum(rows,'accepted'),h=sum(rows,'held'),n=a+h
+           if(page===0){
+           html=grid(tile('Input rows',fmt(n),'Bronze · JSONL')+tile('Approved',fmt(a),'Silver · Parquet')+tile('Held for review',fmt(h),(100*h/n).toFixed(2)+'% of input')+tile('Approved paid',short(sum(rows,'paid_cents')),'Gold · reconciled'))+
+           pair(box('Approved payments · 2025',trend(D.batches,'paid_cents',short)),box('Ledger difference','<b>'+usd(sum(rows,'balance_cents'))+'</b><p>Input dollars less approved and held dollars. A zero balance can still include privacy exceptions.</p><button onclick="go(3)">Review held records →</button>','dark'))+
+           '<div class="cards">'+box('03 / Schema drift','Unexpected field rejected before promotion.','flow')+box('07 / Privacy check','Residual text blocked at the silver boundary.','flow')+box('10 / Safe retry','Active version survived an interruption.','flow')+'</div>'
+           }else if(page===1){
+           rows=byMonth(D.partitions)
+           html='<div class="cards">'+box('01 · Bronze',fmt(n)+' raw records<p>Member tokens and notes stay local. Quarantine holds rejected copies.</p>','flow')+box('02 · Silver',fmt(a)+' claims<p>Seven approved fields and a SHA-256 version reference per month.</p>','flow')+box('03 · Gold',byMonth(D.gold).length+' groups<p>Period × region × service. Only aggregates enter public spending reports.</p>','flow')+'</div>'
+           }else if(page===2){
+           tools+=options('region','Region',unique(D.gold,'region'),region)+options('service','Service',unique(D.gold,'service'),service)
+           const pool=D.gold.filter(r=>(region==='All'||r.region===region)&&(service==='All'||r.service===service))
+           rows=byMonth(pool)
+           const annual=D.batches.map(r=>({period:r.period,v:sum(pool.filter(x=>x.period===r.period),'paid_cents')}))
+           const groups=unique(rows,'service').slice(1).map(name=>({name,v:sum(rows.filter(r=>r.service===name),'paid_cents')}))
+           html=grid(tile('Claims',fmt(sum(rows,'claims')),'Approved')+tile('Paid',short(sum(rows,'paid_cents')),'USD')+tile('Allowed',short(sum(rows,'allowed_cents')),'USD')+tile('Paid per claim',usd(sum(rows,'paid_cents')/sum(rows,'claims')),'Weighted'))+pair(box('Paid · full year',trend(annual,'v',short)),box('Selected services',bars(groups,'v',short)))
+           }else if(page===3){
+           tools+=options('reason','Queue',unique(D.exceptions,'reason'),reason)
+           rows=byMonth(D.exceptions).filter(r=>reason==='All'||r.reason===reason)
+           const groups=unique(rows,'reason').slice(1).map(name=>({name,v:sum(rows.filter(r=>r.reason===name),'records')})).sort((a,b)=>b.v-a.v)
+           html=pair(box('Held rows',bars(groups,'v',fmt)),box('Review workload','<b>'+fmt(sum(rows,'records'))+'</b><p>Includes '+sum(rows.filter(r=>r.reason==='Unexpected text'),'records')+' text exceptions. Route these to privacy review without exporting their content.</p>','dark'))
+           }else if(page===4){
+           rows=byMonth(D.events)
+           html=grid(['Received','Blocked','Published','Replay skipped'].map(k=>tile(k,rows.filter(r=>r.status===k).length,'Events')).join(''))
+           }else if(page===5){
+           tools+=options('months','Trailing months',[1,3,6,12],months);rows=D.scans.filter(x=>x.months==months)
+           const r=rows[0];html=pair(box('Rows read',bars([{name:'Full year',v:r.full_rows},{name:'Selected',v:r.read_rows}],'v',fmt)+'<p>Selected payments · '+usd(r.paid_cents)+'</p>'),box('Rows avoided','<b>'+r.rows_avoided_pct+'%</b><p>One file per active month. This measures rows skipped, not cloud charges or elapsed time.</p>','dark'))
+           }else if(page===6){
+           tools+=options('source','Evidence',['controls','checks','registry','provider_audit','service_rank','monthly'],source)
+           rows=D[source];html='<p class="pill">Release snapshot · '+D.controls.length+' controls · '+D.checks.length+' executions</p>'
+           }else{
+           rows=null;html='<p>Desktop previews require local validation. Extract the Power BI ZIP before opening Lakehouse.pbip.</p><div class="cards">'+links.map(f=>'<a download href="'+f+'">'+f+' ↓</a>').join('')+'</div>'
+           }
+           $('#tools').innerHTML=tools+(tools?'<button id="reset">Reset</button>':'')
+           $('#content').innerHTML=html+(rows?'<article id="table"></article>':'')
+           if(rows)table(rows)
+           document.querySelectorAll('select').forEach(el=>el.onchange=()=>{const x=el.value;switch(el.id){case'month':month=x;break;case'region':region=x;break;case'service':service=x;break;case'reason':reason=x;break;case'months':months=x;break;case'source':source=x}draw()})
+           if(tools)$('#reset').onclick=()=>{month=region=service=reason='All';months='1';source='controls';draw()}
+          }
+          $('nav').innerHTML=titles.map(([k],i)=>'<button onclick="go('+i+')">'+k+'</button>').join('');draw()
+          </script></html>
+          END_LAKE
+          cat > test_lake.py <<'END_LAKE'
+          import unittest,tempfile
+          from lake import *
+          class Release(unittest.TestCase):
+              @classmethod
+              def setUpClass(cls):
+                  cls.tmp=tempfile.TemporaryDirectory()
+                  cls.d=build(Path(cls.tmp.name))
+              @classmethod
+              def tearDownClass(cls):cls.tmp.cleanup()
+              def test_counts(self):
+                  self.assertEqual([sum(r[k] for r in self.d['batches']) for k in ['received','accepted','held','paid_cents']],[28986,27749,1237,3058032980])
+              def test_replay(self):
+                  self.assertEqual(sum(r['status']=='Replay skipped' for r in self.d['events']),12)
+              def test_restore(self):
+                  self.assertEqual([r['period'] for r in self.d['partitions'] if r['versions']==2],['2025-10'])
+              def test_conflict(self):
+                  r=fixture(0)[0]
+                  with self.assertRaises(ValueError):route(dict(r,paid_cents=0),{r['claim']:r},MONTHS[0])
+              def test_schema(self):
+                  with self.assertRaises(ValueError):route(dict(fixture(0)[0],address='x'),{},MONTHS[0])
+              def test_tamper(self):
+                  with tempfile.TemporaryDirectory() as tmp:
+                      r={k:v for k,v in fixture(0)[0].items() if k in SAFE}
+                      publish(Path(tmp),MONTHS[0],[r])
+                      f=next(Path(tmp).rglob('*.parquet'))
+                      write(f,[dict(r,paid_cents=1)])
+                      with self.assertRaises(ValueError):publish(Path(tmp),MONTHS[0],[r])
+              def test_empty(self):
+                  with self.assertRaises(ValueError):gate([])
+              def test_cents(self):
+                  with self.assertRaises(ValueError):reconcile(101,80,20)
+              def test_controls(self):
+                  self.assertEqual(sum(r['executions'] for r in self.d['controls']),404)
+              def test_aggregate(self):
+                  for r in self.d['gold']:
+                      self.assertGreaterEqual(r['claims'],11)
+                      self.assertFalse(set(r)&{'note','claim','provider','member'})
+              def test_leak(self):
+                  r={k:v for k,v in fixture(0)[0].items() if k in SAFE}
+                  with self.assertRaises(ValueError):gate([dict(r,claim='CANARY@example.invalid')])
+              def test_blocked(self):
+                  self.assertEqual(sum(r['status']=='Blocked' for r in self.d['events']),3)
+              def test_pruning(self):
+                  self.assertEqual([r['rows_avoided_pct'] for r in self.d['scans']][::3],[91.68,0])
+
+          class CloudGate(unittest.TestCase):
+              def test_summary(self):
+                  from aws.gate import handler
+                  sample=dict(received=100,accepted=97,held=3,source_cents=90,paid_cents=100,held_cents=-10,privacy_pass=True)
+                  self.assertTrue(handler(sample,None)['approved'])
+                  for change in [dict(received=0),dict(privacy_pass=False),dict(held=6,accepted=94),dict(paid_cents=99),dict(accepted='97')]:
+                      self.assertFalse(handler({**sample,**change},None)['approved'])
+          END_LAKE
+          cat > tests/reconcile.sql <<'END_LAKE'
+          select * from {{ ref('spend') }} a full outer join read_csv_auto('docs/batches.csv') b using(period)
+          where a.accepted is distinct from b.accepted or a.paid_cents is distinct from b.paid_cents
+          END_LAKE
+          cat > verify.py <<'END_LAKE'
+          from pipeline import SITE, ROOT, build,render
+          from pathlib import Path
+          import sys,tempfile,sqlite3
+          from contextlib import closing
+          from openpyxl import load_workbook
+
+          def cells(f):
+              b=load_workbook(f,read_only=True)
+              try:return {t.title:list(t.values) for t in b}
+              finally:b.close()
+
+          def verify(site):
+              with tempfile.TemporaryDirectory() as tmp:
+                  folder=Path(tmp)
+                  data=build(folder/'work')
+                  render(data,folder/'docs')
+                  assert {f.name for f in site.iterdir()}=={f.name for f in (folder/'docs').iterdir()}
+                  for f in site.iterdir():
+                      other=folder/'docs'/f.name
+                      if f.suffix=='.xlsx':assert cells(f)==cells(other)
+                      else:assert f.read_bytes()==other.read_bytes(),f
+                      assert b'CANARY@' not in f.read_bytes() and b'SYNTH-' not in f.read_bytes()
+                  with closing(sqlite3.connect((ROOT/'work/lake.db').as_uri()+'?mode=ro',uri=True)) as db:
+                      assert db.execute('pragma integrity_check').fetchone()==('ok',)
+                      assert db.execute('select * from gold order by 1,2,3').fetchall()==[tuple(x.values()) for x in data['gold']]
+              print('Verified reproducible exports and financial totals')
+          if __name__=='__main__':verify(Path(sys.argv[1]) if len(sys.argv)>1 else SITE)
+          END_LAKE
+      - name: Rebuild and test the synthetic study
+        run: |
+          python -m pip install -r requirements.txt playwright black==25.1.0
+          black *.py aws/gate.py
+          python -m unittest -q
+          python pipeline.py
+          python verify.py
+          python -m playwright install chromium
+          python smoke.py --capture
+      - name: Commit verified simulation files
+        run: |
+          git add .dockerignore .gitattributes .gitignore BI.md BRIEF.md Dockerfile LakehouseTheme.json Measures.dax PowerQuery.pq README.md RUNBOOK.md Tableau.txt advanced.py api.py audit.R aws/README.md aws/athena.sql aws/gate.py aws/main.tf compose.yaml dbt_project.yml desktop.py lake.py models/spend.sql online.py pipeline.py profiles.yml requirements.txt smoke.py spark_check.py sql/marts.sql template.html test_lake.py tests/reconcile.sql verify.py docs overview.png
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish synthetic claims lakehouse, release drills, reports and infrastructure design"
+          git push origin HEAD:main

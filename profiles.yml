@@ -1,0 +1,7 @@
+claims_lab:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: work/audit.duckdb
+      threads: 2

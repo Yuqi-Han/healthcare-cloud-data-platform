@@ -1,0 +1,40 @@
+control,executions,status
+Allowance bridge,12,Pass
+Cent conservation,12,Pass
+Complete cells,12,Pass
+Content address,12,Pass
+Count conservation,12,Pass
+Delivery size,12,Pass
+Exactly one active reference,12,Pass
+Exception count,12,Pass
+Finance positive,12,Pass
+Gold count,12,Pass
+Hold threshold below 6 percent,12,Pass
+Input fingerprint,12,Pass
+Key uniqueness,12,Pass
+Minimum cohort,12,Pass
+No member field,12,Pass
+No notes,12,Pass
+No orphans,1,Pass
+Nonempty active,12,Pass
+Nonnegative,12,Pass
+Paid within allowance,12,Pass
+Partition match,12,Pass
+Period order,12,Pass
+Previous pointer retained,3,Pass
+Provider exists,12,Pass
+Provider total,12,Pass
+Pruning 1 months,1,Pass
+Pruning 12 months,1,Pass
+Pruning 3 months,1,Pass
+Pruning 6 months,1,Pass
+Region agrees,12,Pass
+Region count,12,Pass
+Reject categories,12,Pass
+Replay count,12,Pass
+Replay idempotent,12,Pass
+Required columns,12,Pass
+SQL payment,12,Pass
+Service count,12,Pass
+Service domain,12,Pass
+Visible fields,12,Pass

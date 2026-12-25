@@ -1,0 +1,40 @@
+period,step,stage,status,detail
+2025-01,1,Bronze,Received,Synthetic JSON lines
+2025-01,2,Silver,Published,Clean candidate after checks
+2025-01,3,Replay,Replay skipped,Same content fingerprint
+2025-02,4,Bronze,Received,Synthetic JSON lines
+2025-02,5,Silver,Published,Clean candidate after checks
+2025-02,6,Replay,Replay skipped,Same content fingerprint
+2025-03,7,Bronze,Received,Synthetic JSON lines
+2025-03,8,Fault drill,Blocked,Schema or partition drift
+2025-03,9,Silver,Published,Clean candidate after checks
+2025-03,10,Replay,Replay skipped,Same content fingerprint
+2025-04,11,Bronze,Received,Synthetic JSON lines
+2025-04,12,Silver,Published,Clean candidate after checks
+2025-04,13,Replay,Replay skipped,Same content fingerprint
+2025-05,14,Bronze,Received,Synthetic JSON lines
+2025-05,15,Silver,Published,Clean candidate after checks
+2025-05,16,Replay,Replay skipped,Same content fingerprint
+2025-06,17,Bronze,Received,Synthetic JSON lines
+2025-06,18,Silver,Published,Clean candidate after checks
+2025-06,19,Replay,Replay skipped,Same content fingerprint
+2025-07,20,Bronze,Received,Synthetic JSON lines
+2025-07,21,Fault drill,Blocked,Privacy boundary
+2025-07,22,Silver,Published,Clean candidate after checks
+2025-07,23,Replay,Replay skipped,Same content fingerprint
+2025-08,24,Bronze,Received,Synthetic JSON lines
+2025-08,25,Silver,Published,Clean candidate after checks
+2025-08,26,Replay,Replay skipped,Same content fingerprint
+2025-09,27,Bronze,Received,Synthetic JSON lines
+2025-09,28,Silver,Published,Clean candidate after checks
+2025-09,29,Replay,Replay skipped,Same content fingerprint
+2025-10,30,Bronze,Received,Synthetic JSON lines
+2025-10,31,Fault drill,Blocked,Interrupted before promotion
+2025-10,32,Silver,Published,Clean candidate after checks
+2025-10,33,Replay,Replay skipped,Same content fingerprint
+2025-11,34,Bronze,Received,Synthetic JSON lines
+2025-11,35,Silver,Published,Clean candidate after checks
+2025-11,36,Replay,Replay skipped,Same content fingerprint
+2025-12,37,Bronze,Received,Synthetic JSON lines
+2025-12,38,Silver,Published,Clean candidate after checks
+2025-12,39,Replay,Replay skipped,Same content fingerprint

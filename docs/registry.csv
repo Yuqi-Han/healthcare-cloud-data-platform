@@ -1,0 +1,10 @@
+field,classification,silver,gold,owner
+allowed_cents,Internal demo,Keep,Sum,Finance
+claim,Internal demo,Keep,Exclude,Steward
+member,Restricted demo,Drop,Exclude,Steward
+note,Restricted demo,Drop,Exclude,Steward
+paid_cents,Internal demo,Keep,Sum,Finance
+period,Internal demo,Keep,Group,Steward
+provider,Internal demo,Keep,Exclude,Steward
+region,Internal demo,Keep,Group,Steward
+service,Internal demo,Keep,Group,Steward

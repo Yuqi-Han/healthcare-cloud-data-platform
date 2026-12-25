@@ -1,0 +1,13 @@
+work/
+__pycache__/
+*.db
+.venv/
+target/
+logs/
+*.duckdb
+*.tfstate*
+.terraform/
+*.tfvars
+aws/gate.zip
+.env
+.user.yml

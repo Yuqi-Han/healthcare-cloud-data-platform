@@ -1,0 +1,405 @@
+period,control,result
+2025-01,Input fingerprint,Pass
+2025-01,Required columns,Pass
+2025-01,Delivery size,Pass
+2025-01,Partition match,Pass
+2025-01,Count conservation,Pass
+2025-01,Cent conservation,Pass
+2025-01,Key uniqueness,Pass
+2025-01,Provider exists,Pass
+2025-01,Region agrees,Pass
+2025-01,Service domain,Pass
+2025-01,Nonnegative,Pass
+2025-01,Paid within allowance,Pass
+2025-01,No member field,Pass
+2025-01,No notes,Pass
+2025-01,Content address,Pass
+2025-01,Replay idempotent,Pass
+2025-01,Hold threshold below 6 percent,Pass
+2025-01,Reject categories,Pass
+2025-01,Exactly one active reference,Pass
+2025-02,Input fingerprint,Pass
+2025-02,Required columns,Pass
+2025-02,Delivery size,Pass
+2025-02,Partition match,Pass
+2025-02,Count conservation,Pass
+2025-02,Cent conservation,Pass
+2025-02,Key uniqueness,Pass
+2025-02,Provider exists,Pass
+2025-02,Region agrees,Pass
+2025-02,Service domain,Pass
+2025-02,Nonnegative,Pass
+2025-02,Paid within allowance,Pass
+2025-02,No member field,Pass
+2025-02,No notes,Pass
+2025-02,Content address,Pass
+2025-02,Replay idempotent,Pass
+2025-02,Hold threshold below 6 percent,Pass
+2025-02,Reject categories,Pass
+2025-02,Exactly one active reference,Pass
+2025-03,Previous pointer retained,Pass
+2025-03,Input fingerprint,Pass
+2025-03,Required columns,Pass
+2025-03,Delivery size,Pass
+2025-03,Partition match,Pass
+2025-03,Count conservation,Pass
+2025-03,Cent conservation,Pass
+2025-03,Key uniqueness,Pass
+2025-03,Provider exists,Pass
+2025-03,Region agrees,Pass
+2025-03,Service domain,Pass
+2025-03,Nonnegative,Pass
+2025-03,Paid within allowance,Pass
+2025-03,No member field,Pass
+2025-03,No notes,Pass
+2025-03,Content address,Pass
+2025-03,Replay idempotent,Pass
+2025-03,Hold threshold below 6 percent,Pass
+2025-03,Reject categories,Pass
+2025-03,Exactly one active reference,Pass
+2025-04,Input fingerprint,Pass
+2025-04,Required columns,Pass
+2025-04,Delivery size,Pass
+2025-04,Partition match,Pass
+2025-04,Count conservation,Pass
+2025-04,Cent conservation,Pass
+2025-04,Key uniqueness,Pass
+2025-04,Provider exists,Pass
+2025-04,Region agrees,Pass
+2025-04,Service domain,Pass
+2025-04,Nonnegative,Pass
+2025-04,Paid within allowance,Pass
+2025-04,No member field,Pass
+2025-04,No notes,Pass
+2025-04,Content address,Pass
+2025-04,Replay idempotent,Pass
+2025-04,Hold threshold below 6 percent,Pass
+2025-04,Reject categories,Pass
+2025-04,Exactly one active reference,Pass
+2025-05,Input fingerprint,Pass
+2025-05,Required columns,Pass
+2025-05,Delivery size,Pass
+2025-05,Partition match,Pass
+2025-05,Count conservation,Pass
+2025-05,Cent conservation,Pass
+2025-05,Key uniqueness,Pass
+2025-05,Provider exists,Pass
+2025-05,Region agrees,Pass
+2025-05,Service domain,Pass
+2025-05,Nonnegative,Pass
+2025-05,Paid within allowance,Pass
+2025-05,No member field,Pass
+2025-05,No notes,Pass
+2025-05,Content address,Pass
+2025-05,Replay idempotent,Pass
+2025-05,Hold threshold below 6 percent,Pass
+2025-05,Reject categories,Pass
+2025-05,Exactly one active reference,Pass
+2025-06,Input fingerprint,Pass
+2025-06,Required columns,Pass
+2025-06,Delivery size,Pass
+2025-06,Partition match,Pass
+2025-06,Count conservation,Pass
+2025-06,Cent conservation,Pass
+2025-06,Key uniqueness,Pass
+2025-06,Provider exists,Pass
+2025-06,Region agrees,Pass
+2025-06,Service domain,Pass
+2025-06,Nonnegative,Pass
+2025-06,Paid within allowance,Pass
+2025-06,No member field,Pass
+2025-06,No notes,Pass
+2025-06,Content address,Pass
+2025-06,Replay idempotent,Pass
+2025-06,Hold threshold below 6 percent,Pass
+2025-06,Reject categories,Pass
+2025-06,Exactly one active reference,Pass
+2025-07,Previous pointer retained,Pass
+2025-07,Input fingerprint,Pass
+2025-07,Required columns,Pass
+2025-07,Delivery size,Pass
+2025-07,Partition match,Pass
+2025-07,Count conservation,Pass
+2025-07,Cent conservation,Pass
+2025-07,Key uniqueness,Pass
+2025-07,Provider exists,Pass
+2025-07,Region agrees,Pass
+2025-07,Service domain,Pass
+2025-07,Nonnegative,Pass
+2025-07,Paid within allowance,Pass
+2025-07,No member field,Pass
+2025-07,No notes,Pass
+2025-07,Content address,Pass
+2025-07,Replay idempotent,Pass
+2025-07,Hold threshold below 6 percent,Pass
+2025-07,Reject categories,Pass
+2025-07,Exactly one active reference,Pass
+2025-08,Input fingerprint,Pass
+2025-08,Required columns,Pass
+2025-08,Delivery size,Pass
+2025-08,Partition match,Pass
+2025-08,Count conservation,Pass
+2025-08,Cent conservation,Pass
+2025-08,Key uniqueness,Pass
+2025-08,Provider exists,Pass
+2025-08,Region agrees,Pass
+2025-08,Service domain,Pass
+2025-08,Nonnegative,Pass
+2025-08,Paid within allowance,Pass
+2025-08,No member field,Pass
+2025-08,No notes,Pass
+2025-08,Content address,Pass
+2025-08,Replay idempotent,Pass
+2025-08,Hold threshold below 6 percent,Pass
+2025-08,Reject categories,Pass
+2025-08,Exactly one active reference,Pass
+2025-09,Input fingerprint,Pass
+2025-09,Required columns,Pass
+2025-09,Delivery size,Pass
+2025-09,Partition match,Pass
+2025-09,Count conservation,Pass
+2025-09,Cent conservation,Pass
+2025-09,Key uniqueness,Pass
+2025-09,Provider exists,Pass
+2025-09,Region agrees,Pass
+2025-09,Service domain,Pass
+2025-09,Nonnegative,Pass
+2025-09,Paid within allowance,Pass
+2025-09,No member field,Pass
+2025-09,No notes,Pass
+2025-09,Content address,Pass
+2025-09,Replay idempotent,Pass
+2025-09,Hold threshold below 6 percent,Pass
+2025-09,Reject categories,Pass
+2025-09,Exactly one active reference,Pass
+2025-10,Previous pointer retained,Pass
+2025-10,Input fingerprint,Pass
+2025-10,Required columns,Pass
+2025-10,Delivery size,Pass
+2025-10,Partition match,Pass
+2025-10,Count conservation,Pass
+2025-10,Cent conservation,Pass
+2025-10,Key uniqueness,Pass
+2025-10,Provider exists,Pass
+2025-10,Region agrees,Pass
+2025-10,Service domain,Pass
+2025-10,Nonnegative,Pass
+2025-10,Paid within allowance,Pass
+2025-10,No member field,Pass
+2025-10,No notes,Pass
+2025-10,Content address,Pass
+2025-10,Replay idempotent,Pass
+2025-10,Hold threshold below 6 percent,Pass
+2025-10,Reject categories,Pass
+2025-10,Exactly one active reference,Pass
+2025-11,Input fingerprint,Pass
+2025-11,Required columns,Pass
+2025-11,Delivery size,Pass
+2025-11,Partition match,Pass
+2025-11,Count conservation,Pass
+2025-11,Cent conservation,Pass
+2025-11,Key uniqueness,Pass
+2025-11,Provider exists,Pass
+2025-11,Region agrees,Pass
+2025-11,Service domain,Pass
+2025-11,Nonnegative,Pass
+2025-11,Paid within allowance,Pass
+2025-11,No member field,Pass
+2025-11,No notes,Pass
+2025-11,Content address,Pass
+2025-11,Replay idempotent,Pass
+2025-11,Hold threshold below 6 percent,Pass
+2025-11,Reject categories,Pass
+2025-11,Exactly one active reference,Pass
+2025-12,Input fingerprint,Pass
+2025-12,Required columns,Pass
+2025-12,Delivery size,Pass
+2025-12,Partition match,Pass
+2025-12,Count conservation,Pass
+2025-12,Cent conservation,Pass
+2025-12,Key uniqueness,Pass
+2025-12,Provider exists,Pass
+2025-12,Region agrees,Pass
+2025-12,Service domain,Pass
+2025-12,Nonnegative,Pass
+2025-12,Paid within allowance,Pass
+2025-12,No member field,Pass
+2025-12,No notes,Pass
+2025-12,Content address,Pass
+2025-12,Replay idempotent,Pass
+2025-12,Hold threshold below 6 percent,Pass
+2025-12,Reject categories,Pass
+2025-12,Exactly one active reference,Pass
+Annual,No orphans,Pass
+2025-01,Period order,Pass
+2025-01,Gold count,Pass
+2025-01,SQL payment,Pass
+2025-01,Complete cells,Pass
+2025-01,Minimum cohort,Pass
+2025-01,Allowance bridge,Pass
+2025-01,Region count,Pass
+2025-01,Service count,Pass
+2025-01,Visible fields,Pass
+2025-01,Finance positive,Pass
+2025-01,Provider total,Pass
+2025-01,Exception count,Pass
+2025-01,Replay count,Pass
+2025-01,Nonempty active,Pass
+2025-02,Period order,Pass
+2025-02,Gold count,Pass
+2025-02,SQL payment,Pass
+2025-02,Complete cells,Pass
+2025-02,Minimum cohort,Pass
+2025-02,Allowance bridge,Pass
+2025-02,Region count,Pass
+2025-02,Service count,Pass
+2025-02,Visible fields,Pass
+2025-02,Finance positive,Pass
+2025-02,Provider total,Pass
+2025-02,Exception count,Pass
+2025-02,Replay count,Pass
+2025-02,Nonempty active,Pass
+2025-03,Period order,Pass
+2025-03,Gold count,Pass
+2025-03,SQL payment,Pass
+2025-03,Complete cells,Pass
+2025-03,Minimum cohort,Pass
+2025-03,Allowance bridge,Pass
+2025-03,Region count,Pass
+2025-03,Service count,Pass
+2025-03,Visible fields,Pass
+2025-03,Finance positive,Pass
+2025-03,Provider total,Pass
+2025-03,Exception count,Pass
+2025-03,Replay count,Pass
+2025-03,Nonempty active,Pass
+2025-04,Period order,Pass
+2025-04,Gold count,Pass
+2025-04,SQL payment,Pass
+2025-04,Complete cells,Pass
+2025-04,Minimum cohort,Pass
+2025-04,Allowance bridge,Pass
+2025-04,Region count,Pass
+2025-04,Service count,Pass
+2025-04,Visible fields,Pass
+2025-04,Finance positive,Pass
+2025-04,Provider total,Pass
+2025-04,Exception count,Pass
+2025-04,Replay count,Pass
+2025-04,Nonempty active,Pass
+2025-05,Period order,Pass
+2025-05,Gold count,Pass
+2025-05,SQL payment,Pass
+2025-05,Complete cells,Pass
+2025-05,Minimum cohort,Pass
+2025-05,Allowance bridge,Pass
+2025-05,Region count,Pass
+2025-05,Service count,Pass
+2025-05,Visible fields,Pass
+2025-05,Finance positive,Pass
+2025-05,Provider total,Pass
+2025-05,Exception count,Pass
+2025-05,Replay count,Pass
+2025-05,Nonempty active,Pass
+2025-06,Period order,Pass
+2025-06,Gold count,Pass
+2025-06,SQL payment,Pass
+2025-06,Complete cells,Pass
+2025-06,Minimum cohort,Pass
+2025-06,Allowance bridge,Pass
+2025-06,Region count,Pass
+2025-06,Service count,Pass
+2025-06,Visible fields,Pass
+2025-06,Finance positive,Pass
+2025-06,Provider total,Pass
+2025-06,Exception count,Pass
+2025-06,Replay count,Pass
+2025-06,Nonempty active,Pass
+2025-07,Period order,Pass
+2025-07,Gold count,Pass
+2025-07,SQL payment,Pass
+2025-07,Complete cells,Pass
+2025-07,Minimum cohort,Pass
+2025-07,Allowance bridge,Pass
+2025-07,Region count,Pass
+2025-07,Service count,Pass
+2025-07,Visible fields,Pass
+2025-07,Finance positive,Pass
+2025-07,Provider total,Pass
+2025-07,Exception count,Pass
+2025-07,Replay count,Pass
+2025-07,Nonempty active,Pass
+2025-08,Period order,Pass
+2025-08,Gold count,Pass
+2025-08,SQL payment,Pass
+2025-08,Complete cells,Pass
+2025-08,Minimum cohort,Pass
+2025-08,Allowance bridge,Pass
+2025-08,Region count,Pass
+2025-08,Service count,Pass
+2025-08,Visible fields,Pass
+2025-08,Finance positive,Pass
+2025-08,Provider total,Pass
+2025-08,Exception count,Pass
+2025-08,Replay count,Pass
+2025-08,Nonempty active,Pass
+2025-09,Period order,Pass
+2025-09,Gold count,Pass
+2025-09,SQL payment,Pass
+2025-09,Complete cells,Pass
+2025-09,Minimum cohort,Pass
+2025-09,Allowance bridge,Pass
+2025-09,Region count,Pass
+2025-09,Service count,Pass
+2025-09,Visible fields,Pass
+2025-09,Finance positive,Pass
+2025-09,Provider total,Pass
+2025-09,Exception count,Pass
+2025-09,Replay count,Pass
+2025-09,Nonempty active,Pass
+2025-10,Period order,Pass
+2025-10,Gold count,Pass
+2025-10,SQL payment,Pass
+2025-10,Complete cells,Pass
+2025-10,Minimum cohort,Pass
+2025-10,Allowance bridge,Pass
+2025-10,Region count,Pass
+2025-10,Service count,Pass
+2025-10,Visible fields,Pass
+2025-10,Finance positive,Pass
+2025-10,Provider total,Pass
+2025-10,Exception count,Pass
+2025-10,Replay count,Pass
+2025-10,Nonempty active,Pass
+2025-11,Period order,Pass
+2025-11,Gold count,Pass
+2025-11,SQL payment,Pass
+2025-11,Complete cells,Pass
+2025-11,Minimum cohort,Pass
+2025-11,Allowance bridge,Pass
+2025-11,Region count,Pass
+2025-11,Service count,Pass
+2025-11,Visible fields,Pass
+2025-11,Finance positive,Pass
+2025-11,Provider total,Pass
+2025-11,Exception count,Pass
+2025-11,Replay count,Pass
+2025-11,Nonempty active,Pass
+2025-12,Period order,Pass
+2025-12,Gold count,Pass
+2025-12,SQL payment,Pass
+2025-12,Complete cells,Pass
+2025-12,Minimum cohort,Pass
+2025-12,Allowance bridge,Pass
+2025-12,Region count,Pass
+2025-12,Service count,Pass
+2025-12,Visible fields,Pass
+2025-12,Finance positive,Pass
+2025-12,Provider total,Pass
+2025-12,Exception count,Pass
+2025-12,Replay count,Pass
+2025-12,Nonempty active,Pass
+Annual,Pruning 1 months,Pass
+Annual,Pruning 3 months,Pass
+Annual,Pruning 6 months,Pass
+Annual,Pruning 12 months,Pass

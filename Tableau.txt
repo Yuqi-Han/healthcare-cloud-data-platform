@@ -1,0 +1,8 @@
+Gold / Paid USD
+SUM([paid_cents])/100
+Gold / Paid per claim
+SUM([paid_cents])/100/SUM([claims])
+Batches / Hold rate
+SUM([held])/SUM([received])
+Batches / Ledger residual
+SUM([source_cents])-SUM([paid_cents])-SUM([held_cents])

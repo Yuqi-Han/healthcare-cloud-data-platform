@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claims Lakehouse | Yuqi Han</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#142e48;font:15px/1.48 system-ui,sans-serif}header{background:#102941;color:white}main,.wrap{width:min(1180px,94%);margin:auto}.flex,.tools,nav,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.flex{justify-content:space-between}.brand{font-size:19px;font-weight:650}.wrap{padding-top:20px}header a{color:#b2e6de}nav{margin-top:20px;gap:3px;flex-wrap:nowrap;overflow:auto}button,select,input{font:inherit;border-radius:7px;background:white;color:#173752;border:1px solid #cfd9e2;padding:8px 12px;max-width:100%;cursor:pointer}button:hover{background:#e4f5f0}nav button{color:#bdd1dd;border:none;background:none;white-space:nowrap;border-radius:6px 6px 0 0;padding:12px 16px}nav .on,nav button:hover{background:#f3f5f8;color:#153d54}main{padding:28px 0}small,label{font-weight:600;font-size:12px;color:#50667c}small{letter-spacing:1px;text-transform:uppercase}h1,h2,p{margin:0 0 9px}h1{letter-spacing:-1.2px;font-size:clamp(25px,3vw,35px)}h2{font-size:18px;letter-spacing:-.4px}p{color:#50667c}article,.tile{padding:20px;background:#fff;border:1px solid #dfe5ec;border-radius:13px;min-width:0}.grid,.pair,.cards{display:grid;gap:14px;margin:16px 0;grid-template-columns:repeat(4,minmax(0,1fr))}.pair{grid-template-columns:1.65fr 1fr}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.tile strong{display:block;font-size:clamp(24px,2.4vw,34px);letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:5px 0}.tile div{font-size:13px;color:#526b7b}.dark{background:#13384b;color:white}.dark p,.dark small{color:#c0e3e8}.dark b{display:block;font:48px Georgia;color:#7be6c3;margin:10px 0}.dark button{background:#ceefe8;border:none;font-size:14px;margin-top:14px}.bars{height:185px;display:flex;align-items:end;gap:1.4%;border-bottom:1px solid #c2d3df;background:repeating-linear-gradient(#ebf0f6 0 1px,transparent 1px 25%);margin:18px 0 36px}.bars button{position:relative;width:100%;background:#257a86;min-width:0;padding:0;border:0;border-radius:5px 5px 0 0}.bars button:hover,.bars .pick{background:#d1832e}.bars span{position:absolute;top:100%;left:50%;transform:translate(-50%,5px);font-size:12px}.row{display:grid;grid-template-columns:33% 1fr auto;gap:10px;align-items:center;margin:13px 0;font-size:14px}.bar{height:11px;background:#edf2f5;border-radius:6px}.bar i{display:block;height:100%;border-radius:6px;background:#248780}.tools{margin:16px 0}label select,label input{margin-left:6px;font-size:14px}.scroll{overflow:auto;max-height:480px}table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}td,th{padding:10px;border-bottom:1px solid #e8eff4}th{position:sticky;top:0;text-transform:capitalize;background:#edf3f8;color:#37526a}a{color:#006f69;text-underline-offset:4px}.cards a{display:block;background:white;border:1px solid #dfe5ec;border-radius:10px;padding:18px;overflow-wrap:anywhere}footer{margin:28px 0;color:#50667c;font-size:13px}.pill{background:#e2f5ee;color:#05644d;padding:5px 11px;border-radius:20px;font-size:13px}.warn{color:#984517}.flow{border-top:4px solid #217a80}.flow:first-child{border-color:#bd7939}.flow:nth-child(2){border-color:#91aaba}.flow:last-child{border-color:#d8b44d}#note{min-height:24px}button:focus-visible,a:focus-visible{outline:3px solid #eaa436}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.pair,.cards{grid-template-columns:1fr}.tile,article{padding:13px}.grid,.pair{gap:8px}.brand{font-size:16px}.bars span{font-size:10px}.wrap{padding-top:12px}nav{margin-top:10px}nav button{padding:10px}input{width:145px}.row{font-size:12px}.tile strong{font-size:22px}}
+@media print{header,.tools,button:not(.bars button){display:none}.scroll{max-height:none;overflow:visible}article{break-inside:avoid}body{print-color-adjust:exact}}
+</style>
+<header><div class="wrap"><div class="flex"><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M1 21L17 13L33 21L17 30Z" fill="#f7c16a"/><path d="M1 15L17 7L33 15L17 24Z" fill="#88b5cd"/><path d="M1 9L17 1L33 9L17 18Z" fill="#66d9b5"/></svg>Claims Lakehouse</div><a href="https://github.com/Yuqi-Han/healthcare-cloud-data-platform">GitHub ↗</a></div><nav aria-label="Sections"></nav></div></header>
+<main><div class="flex"><small>Yuqi Han &nbsp; / &nbsp; Healthcare data platform &nbsp; / &nbsp; 2025 simulation</small><span class="pill">Synthetic · Read only</span></div>
+<h1 id="title"></h1><p id="desc"></p><div id="tools" class="tools"></div><section id="content"></section>
+<footer>Independent portfolio study · No patient records · Local Parquet execution · AWS design only · USD</footer></main>
+<script>
+const D=__DATA__, $=s=>document.querySelector(s),fmt=x=>x.toLocaleString('en-US'),usd=x=>'$'+(x/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),sum=(rs,k)=>rs.reduce((a,r)=>a+r[k],0),short=x=>x>=1e8?'$'+(x/1e8).toFixed(2)+'M':usd(x)
+const titles=[
+['Overview','Can the claims release be trusted?','Every input row lands in an approved partition or a review queue. Select a month to inspect the ledger.'],
+['Lake layers','From source files to spend totals','One active version per month. A retained version is excluded from active reads.'],
+['Spending','Where did payments go?','Approved claims only. Region is the synthetic provider location. Select an annual bar to change month.'],
+['Exceptions','Why were rows held?','The first failed check determines the queue. Held amounts include signed invalid inputs and duplicate copies.'],
+['Recovery','What happens when promotion fails?','Three faults were injected into separate candidate copies. The timeline includes the subsequent clean retries.'],
+['Scan lab','How much can a partition skip?','Read only the paid column from the latest active month partitions. Row counts are measured locally.'],
+['Controls','What evidence supports release?','Execution results, schema decisions and field ownership. Blocked drills are expected tests.'],
+['Downloads','Reproduce the analysis','Full snapshots below. For a subset, export the visible selection on its analysis page.']]
+let page=0,month='All',region='All',service='All',reason='All',months='1',source='controls'
+const options=(key,label,values,value)=>'<label>'+label+'<select id="'+key+'">'+values.map(x=>'<option '+(x==value?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'
+const unique=(rs,k)=>['All',...new Set(rs.map(r=>r[k]))],tile=(a,b,c)=>'<div class="tile"><small>'+a+'</small><strong>'+b+'</strong><div>'+c+'</div></div>',box=(a,b,c='')=>'<article class="'+c+'"><h2>'+a+'</h2>'+b+'</article>',grid=x=>'<div class="grid">'+x+'</div>',pair=(a,b)=>'<div class="pair">'+a+b+'</div>'
+const byMonth=rows=>rows.filter(r=>month==='All'||month===r.period)
+const links=['lakehouse.xlsx','Lakehouse.twbx','Lakehouse-PowerBI.zip','release_manifest.json',...Object.keys(D).map(k=>k+'.csv')]
+function bars(rs,key,display){
+ let max=Math.max(...rs.map(r=>r[key]),1)
+ return rs.map(r=>'<div class="row"><span>'+r.name+'</span><div class="bar"><i style="width:'+100*r[key]/max+'%"></i></div><b>'+display(r[key])+'</b></div>').join('')
+}
+function trend(rows,k,display){
+ const max=Math.max(...rows.map(r=>r[k]),1)
+ return '<div class="bars">'+rows.map(r=>'<button aria-label="'+r.period+' '+display(r[k])+'" title="'+r.period+' · '+display(r[k])+'" class="'+(month===r.period?'pick':'')+'" style="height:'+100*r[k]/max+'%" onclick="month=\''+r.period+'\';draw()"><span>'+r.period.slice(5)+'</span></button>').join('')+'</div><p>Annual scale · 0 to '+display(max)+' · months 01–12</p>'
+}
+function table(rs){
+ const keys=Object.keys(rs[0]),csv=()=>[keys,...rs.map(r=>Object.values(r))].map(row=>row.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n')
+ $('#table').innerHTML='<div class="flex"><h2>Evidence · '+rs.length+' rows</h2><button id="export">Export selection ↓</button></div><div class="scroll"><table><thead><tr>'+keys.map(k=>'<th>'+k.replaceAll('_',' ')+'</th>').join('')+'</tr></thead><tbody>'+rs.map(r=>'<tr>'+keys.map(k=>'<td class="'+(r[k]==='Blocked'?'warn':'')+'">'+(r[k]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ $('#export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.download='lake-selection.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+}
+function go(i){page=i;draw();window.scrollTo(0,0)}
+function draw(){
+ document.querySelectorAll('nav button').forEach((b,i)=>b.className=i===page?'on':'')
+ $('#title').textContent=titles[page][1];$('#desc').textContent=titles[page][2]
+ let tools=page<=4?options('month','Period',unique(D.batches,'period'),month):'',html='',rows=byMonth(D.batches)
+ let a=sum(rows,'accepted'),h=sum(rows,'held'),n=a+h
+ if(page===0){
+ html=grid(tile('Input rows',fmt(n),'Bronze · JSONL')+tile('Approved',fmt(a),'Silver · Parquet')+tile('Held for review',fmt(h),(100*h/n).toFixed(2)+'% of input')+tile('Approved paid',short(sum(rows,'paid_cents')),'Gold · reconciled'))+
+ pair(box('Approved payments · 2025',trend(D.batches,'paid_cents',short)),box('Ledger difference','<b>'+usd(sum(rows,'balance_cents'))+'</b><p>Input dollars less approved and held dollars. A zero balance can still include privacy exceptions.</p><button onclick="go(3)">Review held records →</button>','dark'))+
+ '<div class="cards">'+box('03 / Schema drift','Unexpected field rejected before promotion.','flow')+box('07 / Privacy check','Residual text blocked at the silver boundary.','flow')+box('10 / Safe retry','Active version survived an interruption.','flow')+'</div>'
+ }else if(page===1){
+ rows=byMonth(D.partitions)
+ html='<div class="cards">'+box('01 · Bronze',fmt(n)+' raw records<p>Member tokens and notes stay local. Quarantine holds rejected copies.</p>','flow')+box('02 · Silver',fmt(a)+' claims<p>Seven approved fields and a SHA-256 version reference per month.</p>','flow')+box('03 · Gold',byMonth(D.gold).length+' groups<p>Period × region × service. Only aggregates enter public spending reports.</p>','flow')+'</div>'
+ }else if(page===2){
+ tools+=options('region','Region',unique(D.gold,'region'),region)+options('service','Service',unique(D.gold,'service'),service)
+ const pool=D.gold.filter(r=>(region==='All'||r.region===region)&&(service==='All'||r.service===service))
+ rows=byMonth(pool)
+ const annual=D.batches.map(r=>({period:r.period,v:sum(pool.filter(x=>x.period===r.period),'paid_cents')}))
+ const groups=unique(rows,'service').slice(1).map(name=>({name,v:sum(rows.filter(r=>r.service===name),'paid_cents')}))
+ html=grid(tile('Claims',fmt(sum(rows,'claims')),'Approved')+tile('Paid',short(sum(rows,'paid_cents')),'USD')+tile('Allowed',short(sum(rows,'allowed_cents')),'USD')+tile('Paid per claim',usd(sum(rows,'paid_cents')/sum(rows,'claims')),'Weighted'))+pair(box('Paid · full year',trend(annual,'v',short)),box('Selected services',bars(groups,'v',short)))
+ }else if(page===3){
+ tools+=options('reason','Queue',unique(D.exceptions,'reason'),reason)
+ rows=byMonth(D.exceptions).filter(r=>reason==='All'||r.reason===reason)
+ const groups=unique(rows,'reason').slice(1).map(name=>({name,v:sum(rows.filter(r=>r.reason===name),'records')})).sort((a,b)=>b.v-a.v)
+ html=pair(box('Held rows',bars(groups,'v',fmt)),box('Review workload','<b>'+fmt(sum(rows,'records'))+'</b><p>Includes '+sum(rows.filter(r=>r.reason==='Unexpected text'),'records')+' text exceptions. Route these to privacy review without exporting their content.</p>','dark'))
+ }else if(page===4){
+ rows=byMonth(D.events)
+ html=grid(['Received','Blocked','Published','Replay skipped'].map(k=>tile(k,rows.filter(r=>r.status===k).length,'Events')).join(''))
+ }else if(page===5){
+ tools+=options('months','Trailing months',[1,3,6,12],months);rows=D.scans.filter(x=>x.months==months)
+ const r=rows[0];html=pair(box('Rows read',bars([{name:'Full year',v:r.full_rows},{name:'Selected',v:r.read_rows}],'v',fmt)+'<p>Selected payments · '+usd(r.paid_cents)+'</p>'),box('Rows avoided','<b>'+r.rows_avoided_pct+'%</b><p>One file per active month. This measures rows skipped, not cloud charges or elapsed time.</p>','dark'))
+ }else if(page===6){
+ tools+=options('source','Evidence',['controls','checks','registry','provider_audit','service_rank','monthly'],source)
+ rows=D[source];html='<p class="pill">Release snapshot · '+D.controls.length+' controls · '+D.checks.length+' executions</p>'
+ }else{
+ rows=null;html='<p>Desktop previews require local validation. Extract the Power BI ZIP before opening Lakehouse.pbip.</p><div class="cards">'+links.map(f=>'<a download href="'+f+'">'+f+' ↓</a>').join('')+'</div>'
+ }
+ $('#tools').innerHTML=tools+(tools?'<button id="reset">Reset</button>':'')
+ $('#content').innerHTML=html+(rows?'<article id="table"></article>':'')
+ if(rows)table(rows)
+ document.querySelectorAll('select').forEach(el=>el.onchange=()=>{const x=el.value;switch(el.id){case'month':month=x;break;case'region':region=x;break;case'service':service=x;break;case'reason':reason=x;break;case'months':months=x;break;case'source':source=x}draw()})
+ if(tools)$('#reset').onclick=()=>{month=region=service=reason='All';months='1';source='controls';draw()}
+}
+$('nav').innerHTML=titles.map(([k],i)=>'<button onclick="go('+i+')">'+k+'</button>').join('');draw()
+</script></html>

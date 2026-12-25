@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "source": "Synthetic fixture v1",
+  "checks": 404,
+  "sha256": {
+    "Lakehouse-PowerBI.zip": "d8bf3136a4c422afca710e12544d81d3bbb386d6cfb2d592f023e74f28f41800",
+    "Lakehouse.twbx": "822f8e78eb80706e1f6b43320c2ca251179b34786ab68b1984eddce1e4c24c29",
+    "batches.csv": "64736d9bf292578a6f4accbc7512d0e32f5317896bf3d6c87d83c9cbc02eb5bf",
+    "checks.csv": "4f0434b5015938e0efae926c1cf60fc4eb4ee092115dceecfa298acd8d0a1715",
+    "controls.csv": "afaad4f26ab957893b8a5ef0e81c6ca4f46e1bed155d21bbf3ff7e38bb876c92",
+    "events.csv": "5ed075c9b3b4ebcb183f74b5220813873a6163935640d844635c6a0fc5174a4e",
+    "exceptions.csv": "b389f5be3d864cb99df21e97d017ed8915be6ba1bedbd67181bb467f83758f61",
+    "gold.csv": "409ecd992401a88c3a7e105f20212eb3aefb80dcd06ffdb040d54ee92fbb61de",
+    "index.html": "fa40e05dee5f673258b6832bbd6846d2cd72a042233dc2a9df61c9d0c840387f",
+    "monthly.csv": "023091740451a5cf96040d0f378e9f758d1bd4d59849c93d1723d251a1a17e81",
+    "partitions.csv": "6049fb763afeb52f75787dfbc14a7aaaa4b076ab0dd662712d6eb9a6ccff4ea7",
+    "provider_audit.csv": "350b25117a7c3d4240b5facb86e7227450966d9dc00b93700d99143e843a2cc8",
+    "registry.csv": "58800de43327b96430126e8b60400ef029957829fb2097e49b59fec5a7a3b0bc",
+    "scans.csv": "4fd3cf36c6dd7ef45545d8db682dc3fa6473903a7780a6923a3557f449d64816",
+    "service_rank.csv": "09e94788d54fb71198e3c93f8e0e103dedce9762895f7853b5c41eebb24b5723"
+  }
+}

@@ -7,7 +7,7 @@ permissions:
   contents: write
 jobs:
   release:
-    if: github.event.before == 'eb96d3dff1ee8dc0e8c4258ebe90506fd4dbf93f'
+    if: github.event.before == '300fb5e000daab74ca286f952e34c804838745c2'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -920,6 +920,10 @@ jobs:
                           assert t.locator('tbody tr').count()==404
                   assert t.locator('a[download]').count()==16
               for link in t.locator('a[download]').all():
+                  name=link.get_attribute("href")
+                  response=t.request.get(url+name)
+                  assert response.ok and response.body()==(SITE/name).read_bytes()
+                  if name not in ("lakehouse.xlsx","Lakehouse.twbx","Lakehouse-PowerBI.zip","gold.csv","release_manifest.json"):continue
                   with t.expect_download() as info:link.click()
                   f=info.value
                   assert f.path().read_bytes()==(SITE/f.suggested_filename).read_bytes()

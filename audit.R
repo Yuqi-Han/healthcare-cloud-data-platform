@@ -12,3 +12,10 @@ for (p in b$period){
   x$received==x$accepted+x$held)
 }
 print(aggregate(paid_cents~service,g,sum))
+privacy <- read("privacy")
+versions <- read("snapshot_compare")
+scale <- read("cohort")
+stopifnot(sum(privacy$flagged)==200,sum(privacy$unique_claims)==188,
+          sum(versions$overstatement_cents)==257663585,
+          sum(scale$net_cents)==61478500000,sum(scale$claims)==250000,
+          sum(scale$reversed)==5000,nrow(scale)==24)

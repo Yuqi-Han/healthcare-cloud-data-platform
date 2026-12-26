@@ -17,3 +17,13 @@ An unrestricted wildcard over silver would read both October versions. Consumers
 The December payment total is $2,543,088.85. Reading one paid column from the active December file skips 91.68% of annual rows. Validate totals against a full scan before using the shortcut. For repeated regional queries inspect actual query plans and bytes before adding more partitions. Compression, file size and engine billing all affect cost.
 
 The synthetic generator intentionally varies claim mix and defects. Regional differences cannot support inference about real providers or members. A privacy reviewer should examine combinations of released tables before any use outside this lab.
+
+## 4 · What changes when a control becomes stricter?
+
+At a 4.25% hold threshold six monthly releases would stop, delaying 13,872 otherwise valid rows. At 4.50% only December would stop, delaying 2,310. At 6% all pass this specific gate. Treat the threshold as an operating decision. Keep schema, privacy and integrity stops independent of the rate.
+
+A compliance reviewer needs a separate denominator. The 188 rows in the primary text queue represent 200 text occurrences once 12 repeats are included. Keep a single disposition for cents and multiple flags for review. Our eight labeled classifier examples include one missed spelled-out address and one false alert. The simple marker scan is illustrative. Do not infer production sensitivity from it.
+
+## Scale study
+
+The synthetic cohort contains 250,000 original payments. 25,000 have replacement events, and 5,000 of those later reverse to zero. Ranking the latest event leaves 20,000 corrected and 5,000 reversed claims. The initial $627,321,250 becomes $614,785,000. Replacement values are balances, so adding every event would overstate spending. Dates and eligibility are simplified month indices. The study is independent of the six-state release data.

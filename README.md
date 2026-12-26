@@ -1,36 +1,39 @@
-# Healthcare Cloud Data Platform & Lakehouse Architecture
+# Healthcare Cloud Data Platform & Lakehouse Governance
 
-[Open the read-only dashboard](https://yuqi-han.github.io/healthcare-cloud-data-platform/) · [Three case studies](BRIEF.md) · [Run the lab](RUNBOOK.md) · [AWS design](aws/README.md) · [BI downloads](BI.md) · [Build evidence](https://github.com/Yuqi-Han/healthcare-cloud-data-platform/actions)
+**Claims Lakehouse V2** · [Read-only dashboard](https://yuqi-han.github.io/healthcare-cloud-data-platform/) · [Four case studies](BRIEF.md) · [Run locally](RUNBOOK.md) · [Infrastructure](aws/README.md) · [BI previews](BI.md) · [CI](https://github.com/Yuqi-Han/healthcare-cloud-data-platform/actions)
 
-**Can a claims team keep a trustworthy balance when a delivery contains duplicate rows, unexpected text and a failed partition update?** This independent lab uses deterministic synthetic records. It runs locally and in CI. The AWS architecture is supplied as Terraform for review. Only the static dashboard runs on GitHub Pages.
+A zero financial residual can coexist with privacy findings. In a synthetic year of payer deliveries, 200 inputs contain unexpected text. A first-failure queue reports 188 because 12 copies were already assigned to duplicates. This lab preserves both counts without double-counting dollars.
 
-![Release dashboard with monthly approved spending and reconciliation](overview.png)
+![Monthly spending and ledger evidence](overview.png)
 
-## A three-minute review
+## Review in three minutes
 
-1. **Overview** shows 28,986 arrivals, 27,749 approved claims and 1,237 holds. The approved total is $30,580,329.80. The signed input balance reconciles to the cent.
-2. **Exceptions** separates 188 unexpected text rows from 186 duplicate copies. Reviewers see counts, ownership and next steps without receiving the note contents.
-3. **Recovery** shows a March contract failure, a July residual-text test and an October interruption. Only one October version is active. Replays leave the approved balance unchanged.
-4. **Scan lab** compares reading a single active month against a full-year scan. December needs 2,310 of 27,749 rows. This measures local row selection. No AWS bill or latency benchmark was measured.
+1. **Privacy** separates all rule hits from unique affected claims. Review a deliberately imperfect detector against eight labeled examples.
+2. **Snapshots** compares active references with a wildcard scan. Including an old October version overstates payments by $2,576,635.85.
+3. **Operations** lets reviewers vary the release threshold. A separate simulation of a late July delivery remains open.
+4. **Claims model** follows 250,000 claims through correction and reversal events. It is a separate 24-month simulation. Never combine its payments with the release ledger.
 
-## Data path
+| Population | Coverage | Financial result |
+|---|---|---|
+| Release lab | 28,986 arrivals, 27,749 approved and 1,237 held across six states in 2025 | $30,580,329.80 approved |
+| Scale lab | 50,000 fictional members, 2,000 providers, 500,000 lines and 250,000 claims across 50 states and DC in 2024–25 | $614,785,000 latest payment balance |
 
 ~~~mermaid
 flowchart LR
-  A[Synthetic JSONL] --> B{Contract and row checks}
-  B -->|Review| C[Local quarantine]
-  B -->|Approved| D[Versioned Parquet]
-  D --> E[Active references]
-  E --> F[SQLite and Spark]
-  F --> G[Gold aggregates]
-  G --> H[dbt and reporting]
+ A[Generated deliveries] --> B[Contract and privacy checks]
+ B --> C[Restricted exceptions]
+ B --> D[Versioned Parquet]
+ D --> E[Active snapshots]
+ E --> F[SQLite and Spark]
+ F --> G[Gold reports]
+ G --> H[dbt and R audits]
+ H --> I[Static Pages site]
 ~~~
 
-| Review question | Evidence |
-|---|---|
-| Which fields cross a boundary? | [Field registry](docs/registry.csv) and [routing logic](lake.py) |
-| Which versions are active? | [Partition ledger](docs/partitions.csv) and [recovery events](docs/events.csv) |
-| Do all layers balance? | [Monthly bridge](docs/batches.csv), [SQL](sql/marts.sql), [R](audit.R), [Spark](spark_check.py) and [dbt](tests/reconcile.sql) |
-| What is tested before release? | [Controls](docs/controls.csv), [negative tests](test_lake.py), [workflow](.github/workflows/checks.yml) and [manifest](docs/release_manifest.json) |
+## Evidence
 
-All regions, claims, providers, amounts and defects are simulated. No employer assets, patient records or production credentials are used. The demo does not establish clinical, privacy or regulatory compliance.
+- [Release code](release.py) and [field contract](contracts/claims.json) define local boundaries. [75 control names](docs/controls.csv) cover [572 executions](docs/checks.csv) with separate [failure drills](docs/drills.csv).
+- [Lineage](docs/lineage.csv), [review responsibility](docs/incidents.csv) and [all findings](docs/all_findings.csv) support decisions. [Analytical SQL](sql/cohort.sql) selects the latest payment event and checks effective-dated provider history.
+- [Benchmark](docs/benchmark.csv) records one local experiment. [Apache Iceberg](iceberg_lab.py) uses a temporary SQL catalog. [Spark](spark_check.py) independently derives the release ledger. [dbt](models) tests both populations.
+
+Independent synthetic portfolio study. No patient, client or employer records. GitHub Pages hosts only static outputs. Terraform describes a reference environment with no AWS resources provisioned. The controls do not certify production privacy or regulatory compliance.

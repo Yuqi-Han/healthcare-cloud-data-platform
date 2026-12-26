@@ -1,0 +1,11 @@
+drill,field,type_supplied,status,cause
+1,claim,str,Blocked,Claim domain
+2,claim,str,Blocked,Claim domain
+3,paid_cents,bool,Blocked,Integer cents required
+4,paid_cents,float,Blocked,Integer cents required
+5,member,str,Blocked,Member domain
+6,region,NoneType,Blocked,Text domain
+7,allowed_cents,str,Blocked,Integer cents required
+8,provider,int,Blocked,Text domain
+9,note,bool,Blocked,Text domain
+10,service,int,Blocked,Text domain

@@ -403,3 +403,171 @@ Annual,Pruning 1 months,Pass
 Annual,Pruning 3 months,Pass
 Annual,Pruning 6 months,Pass
 Annual,Pruning 12 months,Pass
+2025-01,Archive includes active,Pass
+2025-01,Exact version delta,Pass
+2025-01,Text attribution,Pass
+2025-01,No note promoted,Pass
+2025-01,All hits cover holds,Pass
+2025-01,Two-digit state domains,Pass
+2025-01,Controlled provider keys,Pass
+2025-01,Drift bound,Pass
+2025-01,Monthly grain,Pass
+2025-01,Volume within 10 percent,Pass
+2025-01,Hold rate recomputed,Pass
+2025-01,Text queue reconciles,Pass
+2025-02,Archive includes active,Pass
+2025-02,Exact version delta,Pass
+2025-02,Text attribution,Pass
+2025-02,No note promoted,Pass
+2025-02,All hits cover holds,Pass
+2025-02,Two-digit state domains,Pass
+2025-02,Controlled provider keys,Pass
+2025-02,Drift bound,Pass
+2025-02,Monthly grain,Pass
+2025-02,Volume within 10 percent,Pass
+2025-02,Hold rate recomputed,Pass
+2025-02,Text queue reconciles,Pass
+2025-03,Archive includes active,Pass
+2025-03,Exact version delta,Pass
+2025-03,Text attribution,Pass
+2025-03,No note promoted,Pass
+2025-03,All hits cover holds,Pass
+2025-03,Two-digit state domains,Pass
+2025-03,Controlled provider keys,Pass
+2025-03,Drift bound,Pass
+2025-03,Monthly grain,Pass
+2025-03,Volume within 10 percent,Pass
+2025-03,Hold rate recomputed,Pass
+2025-03,Text queue reconciles,Pass
+2025-04,Archive includes active,Pass
+2025-04,Exact version delta,Pass
+2025-04,Text attribution,Pass
+2025-04,No note promoted,Pass
+2025-04,All hits cover holds,Pass
+2025-04,Two-digit state domains,Pass
+2025-04,Controlled provider keys,Pass
+2025-04,Drift bound,Pass
+2025-04,Monthly grain,Pass
+2025-04,Volume within 10 percent,Pass
+2025-04,Hold rate recomputed,Pass
+2025-04,Text queue reconciles,Pass
+2025-05,Archive includes active,Pass
+2025-05,Exact version delta,Pass
+2025-05,Text attribution,Pass
+2025-05,No note promoted,Pass
+2025-05,All hits cover holds,Pass
+2025-05,Two-digit state domains,Pass
+2025-05,Controlled provider keys,Pass
+2025-05,Drift bound,Pass
+2025-05,Monthly grain,Pass
+2025-05,Volume within 10 percent,Pass
+2025-05,Hold rate recomputed,Pass
+2025-05,Text queue reconciles,Pass
+2025-06,Archive includes active,Pass
+2025-06,Exact version delta,Pass
+2025-06,Text attribution,Pass
+2025-06,No note promoted,Pass
+2025-06,All hits cover holds,Pass
+2025-06,Two-digit state domains,Pass
+2025-06,Controlled provider keys,Pass
+2025-06,Drift bound,Pass
+2025-06,Monthly grain,Pass
+2025-06,Volume within 10 percent,Pass
+2025-06,Hold rate recomputed,Pass
+2025-06,Text queue reconciles,Pass
+2025-07,Archive includes active,Pass
+2025-07,Exact version delta,Pass
+2025-07,Text attribution,Pass
+2025-07,No note promoted,Pass
+2025-07,All hits cover holds,Pass
+2025-07,Two-digit state domains,Pass
+2025-07,Controlled provider keys,Pass
+2025-07,Drift bound,Pass
+2025-07,Monthly grain,Pass
+2025-07,Volume within 10 percent,Pass
+2025-07,Hold rate recomputed,Pass
+2025-07,Text queue reconciles,Pass
+2025-08,Archive includes active,Pass
+2025-08,Exact version delta,Pass
+2025-08,Text attribution,Pass
+2025-08,No note promoted,Pass
+2025-08,All hits cover holds,Pass
+2025-08,Two-digit state domains,Pass
+2025-08,Controlled provider keys,Pass
+2025-08,Drift bound,Pass
+2025-08,Monthly grain,Pass
+2025-08,Volume within 10 percent,Pass
+2025-08,Hold rate recomputed,Pass
+2025-08,Text queue reconciles,Pass
+2025-09,Archive includes active,Pass
+2025-09,Exact version delta,Pass
+2025-09,Text attribution,Pass
+2025-09,No note promoted,Pass
+2025-09,All hits cover holds,Pass
+2025-09,Two-digit state domains,Pass
+2025-09,Controlled provider keys,Pass
+2025-09,Drift bound,Pass
+2025-09,Monthly grain,Pass
+2025-09,Volume within 10 percent,Pass
+2025-09,Hold rate recomputed,Pass
+2025-09,Text queue reconciles,Pass
+2025-10,Archive includes active,Pass
+2025-10,Exact version delta,Pass
+2025-10,Text attribution,Pass
+2025-10,No note promoted,Pass
+2025-10,All hits cover holds,Pass
+2025-10,Two-digit state domains,Pass
+2025-10,Controlled provider keys,Pass
+2025-10,Drift bound,Pass
+2025-10,Monthly grain,Pass
+2025-10,Volume within 10 percent,Pass
+2025-10,Hold rate recomputed,Pass
+2025-10,Text queue reconciles,Pass
+2025-11,Archive includes active,Pass
+2025-11,Exact version delta,Pass
+2025-11,Text attribution,Pass
+2025-11,No note promoted,Pass
+2025-11,All hits cover holds,Pass
+2025-11,Two-digit state domains,Pass
+2025-11,Controlled provider keys,Pass
+2025-11,Drift bound,Pass
+2025-11,Monthly grain,Pass
+2025-11,Volume within 10 percent,Pass
+2025-11,Hold rate recomputed,Pass
+2025-11,Text queue reconciles,Pass
+2025-12,Archive includes active,Pass
+2025-12,Exact version delta,Pass
+2025-12,Text attribution,Pass
+2025-12,No note promoted,Pass
+2025-12,All hits cover holds,Pass
+2025-12,Two-digit state domains,Pass
+2025-12,Controlled provider keys,Pass
+2025-12,Drift bound,Pass
+2025-12,Monthly grain,Pass
+2025-12,Volume within 10 percent,Pass
+2025-12,Hold rate recomputed,Pass
+2025-12,Text queue reconciles,Pass
+Annual,Distinct tokens,Pass
+Annual,Repeat token stable,Pass
+Annual,Age grouped,Pass
+Annual,Area minimized,Pass
+Annual,Token output contract,Pass
+Annual,Canary hits,Pass
+Annual,Repeated markers,Pass
+Annual,Classifier errors disclosed,Pass
+Annual,Physical rows excess,Pass
+Annual,Historical payment delta,Pass
+Annual,All candidate faults rejected,Pass
+Annual,Recovery cases,Pass
+Annual,Period coverage,Pass
+Annual,States plus DC,Pass
+Annual,Lines per claim,Pass
+Annual,Current claim grain,Pass
+Annual,Enrollment coverage,Pass
+Annual,CDC count,Pass
+Annual,Provider history,Pass
+Annual,Zero paid reversals,Pass
+Annual,Reversal count,Pass
+Annual,Latest corrections,Pass
+Annual,Threshold response,Pass
+Annual,Output lineage,Pass

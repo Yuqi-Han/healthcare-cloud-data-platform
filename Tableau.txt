@@ -6,3 +6,9 @@ Batches / Hold rate
 SUM([held])/SUM([received])
 Batches / Ledger residual
 SUM([source_cents])-SUM([paid_cents])-SUM([held_cents])
+Privacy / Repeat exposure
+SUM([repeated])/SUM([flagged])
+Snapshot / Overstatement USD
+SUM([overstatement_cents])/100
+Cohort / Current payment USD
+SUM([net_cents])/100

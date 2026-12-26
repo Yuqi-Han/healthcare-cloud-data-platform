@@ -1,0 +1,5 @@
+format,rows_read,file_bytes,median_ms,p95_ms,python_peak_bytes,rows_second,platform,samples
+JSONL,27749,4122568,82.292,132.268,25376757,337203,Linux,10
+CSV,27749,1347731,48.263,51.089,16914494,574958,Linux,10
+Parquet,27749,416764,21.579,33.301,17649791,1285937,Linux,10
+Partitioned,2310,38172,2.398,4.72,1465512,963307,Linux,10

@@ -1,0 +1,10 @@
+source,owner,boundary,silver_field,aggregation,impact,retention,contract
+Bronze.allowed_cents,Finance,Keep,allowed_cents,Sum,Spending and BI,Disposable lab,v2
+Bronze.claim,Steward,Keep,claim,Exclude,Validation only,Disposable lab,v2
+Bronze.member,Steward,Drop,Excluded,Exclude,Restricted review only,Disposable lab,v2
+Bronze.note,Steward,Drop,Excluded,Exclude,Restricted review only,Disposable lab,v2
+Bronze.paid_cents,Finance,Keep,paid_cents,Sum,Spending and BI,Disposable lab,v2
+Bronze.period,Steward,Keep,period,Group,Spending and BI,Disposable lab,v2
+Bronze.provider,Steward,Keep,provider,Exclude,Validation only,Disposable lab,v2
+Bronze.region,Steward,Keep,region,Group,Spending and BI,Disposable lab,v2
+Bronze.service,Steward,Keep,service,Group,Spending and BI,Disposable lab,v2

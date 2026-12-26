@@ -41,7 +41,8 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "storage" {
   bucket = aws_s3_bucket.lake.id
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
+      sse_algorithm = "aws:kms"
+      kms_master_key_id = module.guard.key
     }
   }
 }
@@ -127,6 +128,7 @@ resource "aws_sfn_state_machine" "review" {
 }
 resource "aws_cloudwatch_metric_alarm" "failure" {
   alarm_name = format("%s-release-blocked",var.prefix)
+  alarm_actions = [module.guard.topic]
   comparison_operator = "GreaterThanOrEqualToThreshold"
   evaluation_periods = 1
   metric_name = "ExecutionsFailed"
@@ -136,4 +138,33 @@ resource "aws_cloudwatch_metric_alarm" "failure" {
   threshold = 1
   treat_missing_data = "notBreaching"
   dimensions = { StateMachineArn=aws_sfn_state_machine.review.arn }
+}
+module "guard" {
+  source = "./modules/guard"
+  prefix = var.prefix
+}
+resource "aws_cloudwatch_event_rule" "delivery" {
+  name = format("%s-object-review",var.prefix)
+  event_pattern = jsonencode({
+    source = ["aws.s3"]
+    "detail-type" = ["Object Created"]
+    detail = {bucket={name=[aws_s3_bucket.lake.id]},object={key=[{prefix="gold/"}]}}
+  })
+}
+resource "aws_s3_bucket_notification" "events" {
+  bucket = aws_s3_bucket.lake.id
+  eventbridge = true
+}
+resource "aws_cloudwatch_event_target" "notice" {
+  rule = aws_cloudwatch_event_rule.delivery.name
+  arn = module.guard.topic
+  input = jsonencode({review="Check the new synthetic gold snapshot"})
+}
+resource "aws_sns_topic_policy" "notify" {
+  arn = module.guard.topic
+  policy = jsonencode({
+    Version="2012-10-17"
+    Statement=[for pair in [{principal="events.amazonaws.com",source=aws_cloudwatch_event_rule.delivery.arn},{principal="cloudwatch.amazonaws.com",source=aws_cloudwatch_metric_alarm.failure.arn}] :
+      { Effect="Allow",Principal={Service=pair.principal},Action="sns:Publish",Resource=module.guard.topic,Condition={ArnEquals={"aws:SourceArn"=pair.source}} }]
+  })
 }

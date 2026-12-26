@@ -1,0 +1,7 @@
+stage,local,aws,scope
+Landing,JSONL,S3 and KMS,Private objects
+Transform,Spark and Python,Glue,Local processing
+Review,Rules and evidence,Lambda and Step Functions,Summary only
+Catalog,Contracts and dbt,Glue Catalog,Approved aggregates
+Consumption,SQL and static reports,Athena,Review queries
+Alert,Incident ledger,CloudWatch and SNS,No subscriptions

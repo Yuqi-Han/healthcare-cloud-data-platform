@@ -84,8 +84,8 @@ def render(data, path):
         if f.suffix in (".csv", ".twbx", ".zip", ".html")
     }
     manifest = dict(
-        version="1.0",
-        source="Synthetic fixture v1",
+        version="2.0",
+        source="Synthetic fixtures v2",
         checks=len(data["checks"]),
         sha256=files,
     )
@@ -93,12 +93,13 @@ def render(data, path):
         json.dumps(manifest, indent=2).encode()
     )
 
+    from privacy import scan
+
+    for f in path.iterdir():
+        scan(f.read_bytes())
+
 
 if __name__ == "__main__":
-    import tempfile, shutil
+    from release import rebuild
 
-    with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
-        data = build(Path(tmp) / "snapshot")
-        shutil.copytree(Path(tmp) / "snapshot", ROOT / "work", dirs_exist_ok=True)
-    render(data, SITE)
-    print("Rebuilt", len(data), "reports")
+    rebuild()

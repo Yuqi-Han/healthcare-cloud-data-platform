@@ -1,0 +1,85 @@
+period,reason,hits
+2025-01,Duplicate,10
+2025-01,Unknown provider,31
+2025-01,Invalid balance,21
+2025-01,Unexpected text,15
+2025-01,Region conflict,12
+2025-01,Unknown service,9
+2025-01,Missing member,5
+2025-02,Duplicate,11
+2025-02,Unknown provider,31
+2025-02,Invalid balance,21
+2025-02,Unexpected text,14
+2025-02,Region conflict,12
+2025-02,Unknown service,9
+2025-02,Missing member,5
+2025-03,Duplicate,12
+2025-03,Unknown provider,30
+2025-03,Invalid balance,21
+2025-03,Unexpected text,14
+2025-03,Region conflict,12
+2025-03,Unknown service,9
+2025-03,Missing member,6
+2025-04,Duplicate,13
+2025-04,Unknown provider,30
+2025-04,Invalid balance,21
+2025-04,Unexpected text,15
+2025-04,Region conflict,12
+2025-04,Unknown service,9
+2025-04,Missing member,6
+2025-05,Duplicate,14
+2025-05,Unknown provider,30
+2025-05,Invalid balance,21
+2025-05,Unexpected text,16
+2025-05,Region conflict,12
+2025-05,Unknown service,9
+2025-05,Missing member,6
+2025-06,Duplicate,15
+2025-06,Unknown provider,29
+2025-06,Invalid balance,21
+2025-06,Unexpected text,16
+2025-06,Region conflict,12
+2025-06,Unknown service,9
+2025-06,Missing member,6
+2025-07,Duplicate,16
+2025-07,Unknown provider,29
+2025-07,Invalid balance,21
+2025-07,Unexpected text,17
+2025-07,Region conflict,11
+2025-07,Unknown service,9
+2025-07,Missing member,6
+2025-08,Duplicate,17
+2025-08,Unknown provider,29
+2025-08,Invalid balance,20
+2025-08,Unexpected text,18
+2025-08,Region conflict,12
+2025-08,Unknown service,9
+2025-08,Missing member,6
+2025-09,Duplicate,18
+2025-09,Unknown provider,28
+2025-09,Invalid balance,21
+2025-09,Unexpected text,17
+2025-09,Region conflict,12
+2025-09,Unknown service,8
+2025-09,Missing member,6
+2025-10,Duplicate,19
+2025-10,Unknown provider,28
+2025-10,Invalid balance,21
+2025-10,Unexpected text,19
+2025-10,Region conflict,12
+2025-10,Unknown service,9
+2025-10,Missing member,6
+2025-11,Duplicate,20
+2025-11,Unknown provider,28
+2025-11,Invalid balance,20
+2025-11,Unexpected text,19
+2025-11,Region conflict,12
+2025-11,Unknown service,9
+2025-11,Missing member,6
+2025-12,Duplicate,21
+2025-12,Unknown provider,28
+2025-12,Invalid balance,21
+2025-12,Unexpected text,20
+2025-12,Region conflict,12
+2025-12,Unknown service,9
+2025-12,Missing member,6

@@ -4,6 +4,7 @@ import csv, hashlib, json, sqlite3, shutil, tempfile
 from collections import Counter
 from pathlib import Path
 from contextlib import closing
+from privacy import contract, findings
 import pyarrow as pa
 import pyarrow.parquet as pq
 
@@ -71,6 +72,7 @@ def fixture(m):
 def route(r, seen, period):
     if set(r) != RAW or r["period"] != period:
         raise ValueError("Schema or partition drift")
+    contract(r)
     if r["claim"] in seen:
         if seen[r["claim"]] != r:
             raise ValueError("Conflicting replay")
@@ -96,6 +98,8 @@ def gate(rows):
         set(r) != set(SAFE) or "SYNTH-" in str(r) or "@" in str(r) for r in rows
     ):
         raise ValueError("Privacy boundary")
+    for r in rows:
+        contract(r)
     if len({r["claim"] for r in rows}) != len(rows):
         raise ValueError("Duplicate key")
 
@@ -162,6 +166,9 @@ def build(folder):
         for k in "batches exceptions registry events checks controls partitions".split()
     }
     silver = []
+    prior_keys = set()
+    d["privacy"] = []
+    d["all_findings"] = []
 
     def check(period, name, ok):
         if not ok:
@@ -177,12 +184,33 @@ def build(folder):
         seen = {}
         good = []
         held = []
+        flags = Counter()
+        noted = set()
         for r in source:
+            if r["claim"] in prior_keys:
+                raise ValueError("Cross-month duplicate")
+            hits = findings(r, PROVIDERS, SERVICES, seen)
+            flags.update(hits)
+            if r["note"]:
+                noted.add(r["claim"])
             reason = route(r, seen, period)
             if reason == "Accepted":
                 good.append({k: r[k] for k in SAFE})
             else:
                 held.append(dict(**r, reason=reason))
+        prior_keys.update(seen)
+        d["privacy"].append(
+            dict(
+                period=period,
+                flagged=flags["Unexpected text"],
+                unique_claims=len(noted),
+                repeated=flags["Unexpected text"] - len(noted),
+                released_notes=sum("note" in r for r in good),
+            )
+        )
+        d["all_findings"].extend(
+            dict(period=period, reason=k, hits=flags[k]) for k in RULES
+        )
         if len(held) * 100 >= 6 * len(source):
             raise ValueError("Hold threshold")
         write(folder / "quarantine" / f"{period}.parquet", held)

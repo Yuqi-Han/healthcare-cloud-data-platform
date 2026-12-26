@@ -1,0 +1,8 @@
+field,method,output
+Member,Demo token,24 hex characters
+Age,Decade,40s
+Area,State only,CT
+Note,Drop,Excluded
+Phone,Drop,Excluded
+Email,Drop,Excluded
+Record ID,Drop,Excluded

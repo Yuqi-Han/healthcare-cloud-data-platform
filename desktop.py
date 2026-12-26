@@ -45,6 +45,30 @@ def build(folder, d):
             [(str(r["months"]) + " months", r["rows_avoided_pct"]) for r in d["scans"]],
         ),
     ]
+    views.extend(
+        [
+            (
+                "Text alerts by month",
+                [(r["period"], r["flagged"]) for r in d["privacy"]],
+            ),
+            (
+                "Historical excess USD",
+                [
+                    (r["period"], r["overstatement_cents"] / 100)
+                    for r in d["snapshot_compare"]
+                ],
+            ),
+            (
+                "Latest payments USD",
+                [(r["period"], r["net_cents"] / 100) for r in d["cohort"]],
+            ),
+            (
+                "Blocked batches by limit",
+                [(str(r["limit_pct"]), r["blocked"]) for r in d["thresholds"]],
+            ),
+            ("Median read ms", [(r["format"], r["median_ms"]) for r in d["benchmark"]]),
+        ]
+    )
     entries = {}
     sources = []
     sheets = []

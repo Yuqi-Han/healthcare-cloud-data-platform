@@ -1,0 +1,9 @@
+label,expected,flag,outcome
+Email,1,1,TP
+Phone,1,1,TP
+Token,1,1,TP
+Record,1,1,TP
+Spelled email,1,0,FN
+Benign label,0,1,FP
+Ordinary,0,0,TN
+Balance,0,0,TN

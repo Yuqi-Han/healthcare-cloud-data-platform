@@ -1,40 +1,76 @@
 control,executions,status
+Age grouped,1,Pass
+All candidate faults rejected,1,Pass
+All hits cover holds,12,Pass
 Allowance bridge,12,Pass
+Archive includes active,12,Pass
+Area minimized,1,Pass
+CDC count,1,Pass
+Canary hits,1,Pass
 Cent conservation,12,Pass
+Classifier errors disclosed,1,Pass
 Complete cells,12,Pass
 Content address,12,Pass
+Controlled provider keys,12,Pass
 Count conservation,12,Pass
+Current claim grain,1,Pass
 Delivery size,12,Pass
+Distinct tokens,1,Pass
+Drift bound,12,Pass
+Enrollment coverage,1,Pass
+Exact version delta,12,Pass
 Exactly one active reference,12,Pass
 Exception count,12,Pass
 Finance positive,12,Pass
 Gold count,12,Pass
+Historical payment delta,1,Pass
+Hold rate recomputed,12,Pass
 Hold threshold below 6 percent,12,Pass
 Input fingerprint,12,Pass
 Key uniqueness,12,Pass
+Latest corrections,1,Pass
+Lines per claim,1,Pass
 Minimum cohort,12,Pass
+Monthly grain,12,Pass
 No member field,12,Pass
+No note promoted,12,Pass
 No notes,12,Pass
 No orphans,1,Pass
 Nonempty active,12,Pass
 Nonnegative,12,Pass
+Output lineage,1,Pass
 Paid within allowance,12,Pass
 Partition match,12,Pass
+Period coverage,1,Pass
 Period order,12,Pass
+Physical rows excess,1,Pass
 Previous pointer retained,3,Pass
 Provider exists,12,Pass
+Provider history,1,Pass
 Provider total,12,Pass
 Pruning 1 months,1,Pass
 Pruning 12 months,1,Pass
 Pruning 3 months,1,Pass
 Pruning 6 months,1,Pass
+Recovery cases,1,Pass
 Region agrees,12,Pass
 Region count,12,Pass
 Reject categories,12,Pass
+Repeat token stable,1,Pass
+Repeated markers,1,Pass
 Replay count,12,Pass
 Replay idempotent,12,Pass
 Required columns,12,Pass
+Reversal count,1,Pass
 SQL payment,12,Pass
 Service count,12,Pass
 Service domain,12,Pass
+States plus DC,1,Pass
+Text attribution,12,Pass
+Text queue reconciles,12,Pass
+Threshold response,1,Pass
+Token output contract,1,Pass
+Two-digit state domains,12,Pass
 Visible fields,12,Pass
+Volume within 10 percent,12,Pass
+Zero paid reversals,1,Pass

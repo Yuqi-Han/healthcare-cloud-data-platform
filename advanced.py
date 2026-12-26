@@ -1,3 +1,4 @@
+from release import active, verify_run
 import os, duckdb, psycopg, sqlite3
 from pathlib import Path
 from fastapi.testclient import TestClient
@@ -7,13 +8,13 @@ client = TestClient(app)
 assert len(client.get("/reports/gold?period=2025-01").json()) == 24
 assert client.post("/reports/gold").status_code == 405
 assert client.get("/reports/silver").status_code == 404
-db = sqlite3.connect("work/lake.db")
+db = sqlite3.connect(active() / "lake.db")
 expected = db.execute(
     "select period,region,service,claims,paid_cents from gold order by 1,2,3"
 ).fetchall()
 paths = [
-    str(Path("work/silver") / ("period=" + p.name) / (p.read_text() + ".parquet"))
-    for p in Path("work/active").iterdir()
+    str((active() / "silver") / ("period=" + p.name) / (p.read_text() + ".parquet"))
+    for p in (active() / "active").iterdir()
 ]
 sql = "select period,region,service,count(*),sum(paid_cents) from active group by 1,2,3 order by 1,2,3"
 con = duckdb.connect(config={"threads": 2})

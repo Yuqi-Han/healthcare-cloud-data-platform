@@ -1,0 +1,10 @@
+version: 2
+models:
+  - name: latest
+    columns:
+      - name: period
+        tests: [unique, not_null]
+  - name: spend
+    columns:
+      - name: period
+        tests: [unique, not_null]

@@ -1,0 +1,46 @@
+[
+  {
+    "format": "JSONL",
+    "rows_read": 27749,
+    "file_bytes": 4122568,
+    "median_ms": 82.292,
+    "p95_ms": 132.268,
+    "python_peak_bytes": 25376757,
+    "rows_second": 337203,
+    "platform": "Linux",
+    "samples": 10
+  },
+  {
+    "format": "CSV",
+    "rows_read": 27749,
+    "file_bytes": 1347731,
+    "median_ms": 48.263,
+    "p95_ms": 51.089,
+    "python_peak_bytes": 16914494,
+    "rows_second": 574958,
+    "platform": "Linux",
+    "samples": 10
+  },
+  {
+    "format": "Parquet",
+    "rows_read": 27749,
+    "file_bytes": 416764,
+    "median_ms": 21.579,
+    "p95_ms": 33.301,
+    "python_peak_bytes": 17649791,
+    "rows_second": 1285937,
+    "platform": "Linux",
+    "samples": 10
+  },
+  {
+    "format": "Partitioned",
+    "rows_read": 2310,
+    "file_bytes": 38172,
+    "median_ms": 2.398,
+    "p95_ms": 4.72,
+    "python_peak_bytes": 1465512,
+    "rows_second": 963307,
+    "platform": "Linux",
+    "samples": 10
+  }
+]

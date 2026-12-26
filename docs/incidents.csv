@@ -1,0 +1,5 @@
+case_id,period,issue,owner,severity,target_hours,action,evidence,status
+DQ-01,2025-03,Unexpected field,Steward,P1,4,Restore field contract,Schema or partition drift,Retested
+DQ-02,2025-07,Residual marker,Privacy,P1,4,Reapply projection,Privacy boundary,Retested
+DQ-03,2025-10,Interrupted write,Platform,P1,4,Retry exact candidate,Interrupted before promotion,Retested
+DQ-04,2025-07,Simulated late delivery,Ingestion,P2,24,Review upstream clock,Health ledger,Open

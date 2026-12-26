@@ -1,0 +1,12 @@
+entity,rows
+members,50000
+network,2000
+plans,12
+claims,250000
+eligibility,50000
+coverage,50000
+lines,500000
+adjustments,30000
+payments,250000
+audit_events,3
+provider_history,2200

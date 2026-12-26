@@ -1,0 +1,1 @@
+{"version":"2.0","required":{"claim":"str","period":"str","provider":"str","region":"str","service":"str","paid_cents":"int","allowed_cents":"int","member":"str","note":"str"},"policy":"Reject unknown, missing or retyped fields pending review","restricted":["member","note"]}

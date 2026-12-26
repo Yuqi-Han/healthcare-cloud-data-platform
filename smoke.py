@@ -25,7 +25,7 @@ with sync_playwright() as p:
         assert "27,749" in t.inner_text("#content")
         if w == 1440 and "--capture" in sys.argv:
             t.screenshot(path="overview.png")
-        for i in range(8):
+        for i in range(13):
             t.locator("nav button").nth(i).click()
             assert t.evaluate("document.body.scrollWidth<=innerWidth"), (w, i)
             assert not errors, errors
@@ -59,8 +59,24 @@ with sync_playwright() as p:
                 assert "0%" in t.inner_text(".dark")
             if i == 6:
                 t.select_option("#source", "checks")
-                assert t.locator("tbody tr").count() == 404
-        assert t.locator("a[download]").count() == 16
+                assert t.locator("tbody tr").count() == 572
+            if i == 7:
+                t.select_option("#privacy", "Detection")
+                assert t.locator("tbody tr").count() == 8
+            if i == 8:
+                t.select_option("#limit", "4.25")
+                assert "6 of 12" in t.inner_text(".dark")
+            if i == 9:
+                assert "2,576,635.85" in t.inner_text(".dark")
+                t.select_option("#snap", "2025-01")
+                assert "$0.00" in t.inner_text(".dark")
+            if i == 10:
+                t.select_option("#scale", "States")
+                assert t.locator("tbody tr").count() == 51
+            if i == 11:
+                t.select_option("#field", "Bronze.member")
+                assert "Restricted review only" in t.inner_text("#table")
+        assert t.locator("a[download]").count() == len(list(SITE.iterdir())) - 1
     for link in t.locator("a[download]").all():
         name = link.get_attribute("href")
         response = t.request.get(url + name)
